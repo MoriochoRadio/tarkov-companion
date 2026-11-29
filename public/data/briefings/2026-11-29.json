@@ -1,7 +1,7 @@
 {
   "date": "2026-11-29",
-  "generatedAt": "2026-11-29T02:08:23.824+09:00",
-  "headline": "오늘의 소식 — Reddit 수집 실패",
+  "generatedAt": "2026-11-29T23:22:36.596+09:00",
+  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -86,6 +86,18 @@
       ],
       "baseTitle": "오늘의 인기 글 (Reddit)",
       "carriedFrom": "2026-11-18"
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "Fighting JUICERS with the AS VAL MOD.4 - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=cGlT-s3jnG8",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
     }
   ],
   "degraded": [
