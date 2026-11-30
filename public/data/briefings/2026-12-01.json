@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "generatedAt": "2026-12-01T02:05:39.238+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-01T06:38:00.821+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -92,8 +92,14 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "FRYING Players with the AK-308 on Reserve - Escape From Tarkov",
-          "url": "https://www.youtube.com/watch?v=uEGFNA48oQE",
+          "title": "ESCAPE FROM TARKOV - SEASON 2 WAITING ROOM",
+          "url": "https://www.youtube.com/watch?v=uUdhrdvUd9Y",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
+        {
+          "title": "Streets of Tarkov at 240 FPS Feels Illegal.. - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=u1OcO5wQdTU",
           "source": "YouTube LVNDMARK",
           "isNew": true
         }
