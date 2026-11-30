@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "generatedAt": "2026-11-30T02:07:26.365+09:00",
-  "headline": "오늘의 소식 — Reddit 수집 실패",
+  "generatedAt": "2026-11-30T17:15:11.931+09:00",
+  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -86,6 +86,18 @@
       ],
       "baseTitle": "오늘의 인기 글 (Reddit)",
       "carriedFrom": "2026-11-18"
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "Hunting Players with the NL545 + 7N40 Combo - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=n3BUnSQl5jg",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
     }
   ],
   "degraded": [
