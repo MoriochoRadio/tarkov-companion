@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "generatedAt": "2026-12-01T06:38:00.821+09:00",
+  "generatedAt": "2026-12-01T09:24:02.374+09:00",
   "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
@@ -11,12 +11,6 @@
           "title": "패치 1.3.5.1.48982 (27 November 2026)",
           "summary": "Fixed a number of issues that caused the game client to crash;\nFixed an issue preventing blank RFID cards from being listed on the Flea Market;\nFixed an issue where using Kruglov's keycard on the Terminal intercom would not progress the story task;\nReverted color saturation across all locations to pre-patch 1.3.5.0 values;\nFixed Flea Market captcha functioning incorrectly in certain cases;\nFixed …",
           "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(27_November_2026)",
-          "source": "EFT 위키 체인지로그"
-        },
-        {
-          "title": "패치 1.3.5.0.48914 (24 November 2026)",
-          "summary": "Vegetation and long-distance rendering: Reworked grass rendering and the distant projection system for trees and bushes;\nLighting and shadows: Updated the distant and interior shadow systems, making transitions smoother. Volumetric lighting now puts significantly less load on the CPU and GPU;\nEnvironmental decals: Optimized decal rendering speed while minimizing system load;\nOptics: Improved imag…",
-          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.0.48914_(24_November_2026)",
           "source": "EFT 위키 체인지로그"
         }
       ]
