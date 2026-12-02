@@ -1,6 +1,6 @@
 {
   "date": "2026-12-02",
-  "generatedAt": "2026-12-02T08:59:26.287+09:00",
+  "generatedAt": "2026-12-02T15:04:24.526+09:00",
   "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
@@ -86,14 +86,14 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "Dropping Players on LABS with the NL545 - Escape From Tarkov",
-          "url": "https://www.youtube.com/watch?v=PVudYdo7Ees",
+          "title": "ESCAPE FROM TARKOV - SEASON 2 WAITING ROOM",
+          "url": "https://www.youtube.com/watch?v=j9S6YCQOPEQ",
           "source": "YouTube LVNDMARK",
           "isNew": true
         },
         {
-          "title": "ESCAPE FROM TARKOV - SEASON 2 WAITING ROOM",
-          "url": "https://www.youtube.com/watch?v=j9S6YCQOPEQ",
+          "title": "Dropping Players on LABS with the NL545 - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=PVudYdo7Ees",
           "source": "YouTube LVNDMARK",
           "isNew": true
         }
