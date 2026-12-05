@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
-  "generatedAt": "2026-12-05T02:20:22.365+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-05T18:41:47.406+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -85,6 +85,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "시즌1 세기말 이벤트: 물가 90% 폭락 | 삽탄 애니메이션 공개 | 호드 모드 디펜스 이벤트전 | 우주 타르코프 알파 오픈? | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=A9rhP0paIgQ",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
         {
           "title": "These Players didn't stand a CHANCE against the NL545 - Escape From Tarkov",
           "url": "https://www.youtube.com/watch?v=MokCMkBPHHw",
