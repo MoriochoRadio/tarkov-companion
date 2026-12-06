@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
-  "generatedAt": "2026-12-06T16:27:37.124+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-06T23:30:19.894+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -91,6 +91,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "The End Wipe Tarkov Experience..",
+          "url": "https://www.youtube.com/watch?v=wic8necG78U",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
         {
           "title": "Taking over Customs with the 7.62 MDR! - Escape From Tarkov",
           "url": "https://www.youtube.com/watch?v=LQfX2kLsYpw",
