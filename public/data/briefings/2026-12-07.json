@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
-  "generatedAt": "2026-12-07T02:25:42.054+09:00",
-  "headline": "오늘의 소식 — Reddit 수집 실패",
+  "generatedAt": "2026-12-07T17:02:55.800+09:00",
+  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -86,6 +86,18 @@
       ],
       "baseTitle": "오늘의 인기 글 (Reddit)",
       "carriedFrom": "2026-11-18"
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "7.62 MDR vs HUGE MEN on LABS - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=1y72MCVubFo",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
     }
   ],
   "degraded": [
