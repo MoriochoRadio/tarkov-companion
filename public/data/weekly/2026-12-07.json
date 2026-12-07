@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-07T18:50:10.114+09:00",
+  "period": {
+    "from": "2026-11-30",
+    "to": "2026-12-06"
+  },
+  "headline": "2026-11-30 ~ 2026-12-06 주간 정리 — 패치·공식 4건",
+  "sections": [
+    {
+      "type": "news",
+      "title": "이번 주 패치·공식 소식",
+      "items": [
+        {
+          "title": "패치 1.3.5.1.48982 (27 November 2026)",
+          "summary": "Fixed a number of issues that caused the game client to crash;\nFixed an issue preventing blank RFID cards from being listed on the Flea Market;\nFixed an issue where using Kruglov's keycard on the Terminal intercom would not progress the story task;\nReverted color saturation across all locations to pre-patch 1.3.5.0 values;\nFixed Flea Market captcha functioning incorrectly in certain cases;\nFixed …",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(27_November_2026)",
+          "source": "EFT 위키 체인지로그"
+        },
+        {
+          "title": "패치 1.3.5.1.48982 (2 December 2026)",
+          "summary": "Technical update",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(2_December_2026)",
+          "source": "EFT 위키 체인지로그"
+        },
+        {
+          "title": "패치 1.3.5.1.48982 (4 December 2026)",
+          "summary": "Added new loot spawns for Tarko figurines. They can now be found in new spots and loot containers across locations, as well as by looting Scavs and Bosses.",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(4_December_2026)",
+          "source": "EFT 위키 체인지로그"
+        },
+        {
+          "title": "패치 1.3.5.0.48914 (24 November 2026)",
+          "summary": "Vegetation and long-distance rendering: Reworked grass rendering and the distant projection system for trees and bushes;\nLighting and shadows: Updated the distant and interior shadow systems, making transitions smoother. Volumetric lighting now puts significantly less load on the CPU and GPU;\nEnvironmental decals: Optimized decal rendering speed while minimizing system load;\nOptics: Improved imag…",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.0.48914_(24_November_2026)",
+          "source": "EFT 위키 체인지로그"
+        }
+      ]
+    }
+  ]
+}
