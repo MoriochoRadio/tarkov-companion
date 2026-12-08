@@ -1,6 +1,6 @@
 {
   "date": "2026-12-08",
-  "generatedAt": "2026-12-08T07:04:54.385+09:00",
+  "generatedAt": "2026-12-08T22:42:32.045+09:00",
   "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
@@ -98,14 +98,14 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "Sniping JUICERS with the MK-18 Mjölnir - Escape From Tarkov",
-          "url": "https://www.youtube.com/watch?v=-WJi8fa_VFs",
-          "source": "YouTube LVNDMARK",
+          "title": "\"이거\" 하나로 용서 가능했던 시즌 | 타르코프 첫 시즌, 코드 브리치 4개월 정산 | 블디를 끼얹나? | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=-ct64Yz_09Y",
+          "source": "YouTube 노잼망겜",
           "isNew": true
         },
         {
-          "title": "Hunting Players with the MK-18 Mjölnir - Escape From Tarkov",
-          "url": "https://www.youtube.com/watch?v=-EZSm1TwAIA",
+          "title": "Sniping JUICERS with the MK-18 Mjölnir - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=-WJi8fa_VFs",
           "source": "YouTube LVNDMARK",
           "isNew": true
         }
