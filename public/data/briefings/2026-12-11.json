@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "generatedAt": "2026-12-11T00:54:53.123+09:00",
+  "generatedAt": "2026-12-11T10:56:21.389+09:00",
   "headline": "오늘의 소식 — Reddit 수집 실패",
   "sections": [
     {
@@ -17,12 +17,6 @@
           "title": "패치 1.3.5.1.48982 (7 December 2026)",
           "summary": "Technical update\nOn updated servers, raid time may be reduced to 10 minutes. PvP Season mode is no longer available.\nWe are aware that some players have not received their rewards for reaching new League ranks, and we are working on a fix.",
           "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(7_December_2026)",
-          "source": "EFT 위키 체인지로그"
-        },
-        {
-          "title": "패치 1.3.5.1.48982 (4 December 2026)",
-          "summary": "Added new loot spawns for Tarko figurines. They can now be found in new spots and loot containers across locations, as well as by looting Scavs and Bosses.",
-          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(4_December_2026)",
           "source": "EFT 위키 체인지로그"
         }
       ]
