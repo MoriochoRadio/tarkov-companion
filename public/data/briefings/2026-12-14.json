@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "generatedAt": "2026-12-14T05:02:43.381+09:00",
+  "generatedAt": "2026-12-14T09:03:56.448+09:00",
   "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
@@ -11,12 +11,6 @@
           "title": "패치 1.3.5.1.48982 (9 December 2026)",
           "summary": "Technical update",
           "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(9_December_2026)",
-          "source": "EFT 위키 체인지로그"
-        },
-        {
-          "title": "패치 1.3.5.1.48982 (7 December 2026)",
-          "summary": "Technical update\nOn updated servers, raid time may be reduced to 10 minutes. PvP Season mode is no longer available.\nWe are aware that some players have not received their rewards for reaching new League ranks, and we are working on a fix.",
-          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(7_December_2026)",
           "source": "EFT 위키 체인지로그"
         }
       ]
