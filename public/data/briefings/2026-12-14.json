@@ -1,7 +1,7 @@
 {
   "date": "2026-12-14",
-  "generatedAt": "2026-12-14T09:03:56.448+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-14T22:58:46.013+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -12,18 +12,6 @@
           "summary": "Technical update",
           "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.48982_(9_December_2026)",
           "source": "EFT 위키 체인지로그"
-        }
-      ]
-    },
-    {
-      "type": "news",
-      "title": "Steam 공식 소식",
-      "items": [
-        {
-          "title": "Escape from Tarkov x Gray Zone Warfare bundle!",
-          "summary": "We are launching a series of bundles featuring games where the stakes are high and victory requires a calculated approach. First up is the Escape from Tarkov & Gray Zone Warfare bundle - a great opportunity to test yourself in a new environment! https://store.steampowered.com/bundle/103862/Gray_Zone_Warfare_x_Escape_From_Tarkov The Allied Ops bundle includes: Escape from Tarkov: Standard Edition G",
-          "url": "https://store.steampowered.com/news/app/3932890/view/677391786182705901",
-          "source": "Steam 뉴스"
         }
       ]
     },
@@ -97,6 +85,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "[속보] 타르코프 서버 점검 무기한 연장 | 진짜로 터져서 없어짐 | 사상 초유의 사태 | 과거 사례 정리 | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=jtmLcEFDDlg",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
         {
           "title": "HUNGER - WAITING FOR TARKOV TO  FINISH MAINTENANCE",
           "url": "https://www.youtube.com/watch?v=XXU6uMUngCs",
