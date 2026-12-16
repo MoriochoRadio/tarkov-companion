@@ -212,3 +212,90 @@ test('어제 브리핑에 실린 영상과 같은 날 재업로드는 빠진다'
     r.cleanup()
   }
 })
+
+// ---------- 이어 싣기 사슬 끊기 (12-16 사고: 11-18 수집분이 28일째 이어 실림) ----------
+
+const carriedOnlyDay = (date, from) => ({
+  date,
+  generatedAt: `${date}T09:17:00+09:00`,
+  headline: 'x',
+  degraded: ['reddit'],
+  sections: [
+    {
+      ...yesterday.sections[0],
+      title: `오늘의 인기 글 (Reddit) — ${from.slice(5).replace('-', '/')} 수집분 (오늘 수집 실패)`,
+      baseTitle: '오늘의 인기 글 (Reddit)',
+      carriedFrom: from,
+    },
+  ],
+})
+const redditDown = (date) => ({
+  date,
+  sources: {},
+  errors: [{ source: 'reddit', message: `Error: 주소 2개 중 성공 없음 — HTTP 404: a / HTTP 429: b` }],
+})
+
+test('어제 파일이 이어 실은 섹션뿐이면 그걸 다시 잇지 않고, 3일 안의 실제 수집분을 잇는다', () => {
+  const r = run(redditDown('2026-11-11'), {
+    '2026-11-10': carriedOnlyDay('2026-11-10', '2026-11-09'),
+    '2026-11-09': yesterday,
+  })
+  try {
+    const b = r.read()
+    const carried = b.sections.filter((s) => s.carriedFrom)
+    assert.equal(carried.length, 1)
+    assert.equal(carried[0].carriedFrom, '2026-11-09')
+  } finally {
+    r.cleanup()
+  }
+})
+
+test('3일 안에 실제 수집분이 없으면 오래된 이어 싣기 대신 실패 안내(404 사유)를 싣는다', () => {
+  const r = run(redditDown('2026-12-16'), {
+    '2026-12-15': carriedOnlyDay('2026-12-15', '2026-11-18'),
+    '2026-12-14': carriedOnlyDay('2026-12-14', '2026-11-18'),
+    '2026-12-13': carriedOnlyDay('2026-12-13', '2026-11-18'),
+  })
+  try {
+    const b = r.read()
+    assert.deepEqual(b.degraded, ['reddit'])
+    assert.equal(b.sections.some((s) => s.carriedFrom), false)
+    assert.equal(b.sections[0].title, 'Reddit (오늘 수집 실패)')
+    assert.match(b.sections[0].items[0].title, /비로그인 접근을 막음 HTTP 404/)
+  } finally {
+    r.cleanup()
+  }
+})
+
+// ---------- 장기 장애 알림 스텝 (check-reddit-outage.mjs) ----------
+
+const CHECK = fileURLToPath(new URL('../check-reddit-outage.mjs', import.meta.url))
+
+function check(files, today) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'outage-test-'))
+  for (const [date, b] of Object.entries(files)) writeFileSync(path.join(dir, `${date}.json`), JSON.stringify(b))
+  try {
+    const stdout = execFileSync(process.execPath, [CHECK, today], {
+      env: { ...process.env, OUTPUT_DIR: dir },
+      encoding: 'utf8',
+    })
+    return { code: 0, stdout }
+  } catch (err) {
+    return { code: err.status, stdout: String(err.stdout) }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+test('알림 스텝: Reddit 1~2일 실패는 통과, 3일 연속이면 exit 1 + ::error::', () => {
+  const down = { degraded: ['reddit'], sections: [] }
+  const two = check({ '2026-11-10': down, '2026-11-09': down, '2026-11-08': yesterday }, '2026-11-10')
+  assert.equal(two.code, 0)
+  assert.match(two.stdout, /연속 실패 2일/)
+
+  const three = check({ '2026-11-10': down, '2026-11-09': down, '2026-11-08': down }, '2026-11-10')
+  assert.equal(three.code, 1)
+  assert.match(three.stdout, /::error title=Reddit 3일 연속 수집 실패 — 사람 조치 필요::/)
+
+  assert.equal(check({ '2026-11-10': yesterday }, '2026-11-10').code, 0)
+})

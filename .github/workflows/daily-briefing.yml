@@ -93,3 +93,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+
+      # Reddit이 3일 이상 연속 실패하면 이 스텝을 실패시켜 저장소 주인에게 실패 메일이 가게 한다
+      # (2026-11-19~12-16 4주 동안 매일 실패했는데 실행은 늘 "성공"이라 아무도 몰랐다).
+      # 커밋·배포 "뒤"에 두어 사이트 갱신은 막지 않는다. 1~2일짜리 일시 장애는 알리지 않는다.
+      # 오늘 파일을 새로 쓴 실행(pushed)·수동 실행에서만 검사 → 같은 날 백업 cron마다 메일이 쌓이지 않는다.
+      - name: Reddit 장기 수집 실패 알림 (3일 이상이면 실패 처리)
+        if: steps.guard.outputs.skip != 'true' && (steps.commit.outputs.pushed == 'true' || github.event_name == 'workflow_dispatch')
+        run: node scripts/check-reddit-outage.mjs

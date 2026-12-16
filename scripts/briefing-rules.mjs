@@ -69,6 +69,38 @@ export async function fetchTextWithRetry(
   }
 }
 
+// ---------- 여러 주소를 차례로 시도 (Reddit 404 대응) ----------
+
+// 2026-11-19부터 Reddit이 비로그인 서브레딧 RSS를 막았다 — www.reddit.com/r/<서브>/top/.rss가
+// 200 대신 HTTP 404와 "Not Found" Atom 껍데기를 돌려준다(2026-12-16 실측: r/gaming 등 다른 서브도
+// 똑같이 404, old.reddit.com은 로그인 화면으로 302, .json은 403). 그 뒤 4주 동안 매 실행이 실패했다.
+// 그래서 주소를 하나에 묶지 않고 후보 목록을 차례로 시도한다:
+//   - "그 주소는 없음/막힘"(403·404·410)이거나 200인데 글이 0개(로그인 화면 등)면 → 다음 주소
+//   - 429·5xx·네트워크 오류가 재시도 끝에도 남으면 → 거기서 멈춤. 레이트리밋은 주소를 바꿔도
+//     같은 창이라, 다음 주소를 두드려 봐야 시간만 쓴다
+// fetchText는 fetchTextWithRetry처럼 실패 시 status가 붙은 Error를 던지는 함수(테스트에선 가짜).
+export const ENDPOINT_GONE_STATUS = new Set([403, 404, 410])
+
+export async function fetchFirstWorking(urls, { fetchText, parse, log = () => {} }) {
+  const failures = []
+  for (const url of urls) {
+    let text
+    try {
+      text = await fetchText(url)
+    } catch (err) {
+      failures.push(String(err?.message ?? err))
+      if (!ENDPOINT_GONE_STATUS.has(err?.status)) break
+      log(`${err.message} → 다음 주소 시도`)
+      continue
+    }
+    const entries = parse(text)
+    if (entries.length > 0) return { url, entries }
+    failures.push(`글 0개: ${url}`)
+    log(`글 0개(로그인 화면·빈 피드?): ${url} → 다음 주소 시도`)
+  }
+  throw new Error(`주소 ${urls.length}개 중 성공 없음 — ${failures.join(' / ')}`)
+}
+
 // ---------- Reddit 분류 ----------
 
 // 분류 규칙 — 제목의 [태그](= 서브레딧 플레어. 이 서브는 제목 태그를 강제한다)가 기준.
@@ -223,27 +255,68 @@ export function sectionGroup(section) {
   return null
 }
 
-// group이 통째로 실패한 날, 가장 최근 브리핑(previous: 최신순 [{date, briefing}])에서
-// 그 그룹 섹션을 가져와 "언제 수집한 글인지"를 붙여 돌려준다. 없으면 빈 배열.
-// 이미 이어 붙인 섹션을 또 이어 붙이면 원래 수집 날짜(carriedFrom)를 그대로 유지한다.
-export function carryOverSections(group, previous, today) {
+// 날짜 문자열(YYYY-MM-DD) 계산 — 시간대 영향 없게 UTC 자정으로 다룬다
+export function shiftDate(d, days) {
+  const t = new Date(`${d}T00:00:00Z`)
+  t.setUTCDate(t.getUTCDate() + days)
+  return t.toISOString().slice(0, 10)
+}
+export function daysBetween(from, to) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+}
+
+// group이 통째로 실패한 날, 최근 브리핑(previous: 최신순 [{date, briefing}])에서 그 그룹 섹션을
+// 가져와 "언제 수집한 글인지"를 붙여 돌려준다. 없으면 빈 배열(→ 호출 쪽이 실패 안내를 싣는다).
+//
+// 이어 실을 수 있는 건 "그날 실제로 수집한" 섹션뿐이다 — carriedFrom이 붙은(이미 이어 실은) 섹션은
+// 다시 이어 싣지 않고, 수집일(그 브리핑 날짜)이 maxAgeDays(3일)보다 오래되면 쓰지 않는다.
+// 예전엔 이어 실은 섹션을 다음 날 또 이어 실어서(원래 날짜는 유지) 11-18에 모은 글이
+// 12-16까지 28일 동안 매일 "11/18 수집분"으로 걸려 있었다.
+export function carryOverSections(group, previous, today, { maxAgeDays = 3 } = {}) {
   for (const { date, briefing } of previous) {
-    const sections = (briefing?.sections ?? []).filter((s) => sectionGroup(s) === group)
+    if (daysBetween(date, today) > maxAgeDays) continue
+    const sections = (briefing?.sections ?? []).filter(
+      (s) => !s.carriedFrom && sectionGroup(s) === group,
+    )
     if (sections.length === 0) continue
     return sections.map((s) => {
-      const from = s.carriedFrom ?? date
-      const baseTitle = s.baseTitle ?? s.title
       const items = s.items.map(({ isNew, ...rest }) => rest) // 이어 붙인 글은 "새 글"이 아니다
-      if (from === today) return { ...s, items } // 오늘 앞선 실행에서 받은 것 — 표시 그대로
-      const md = from.slice(5).replace('-', '/')
+      if (date === today) return { ...s, items } // 오늘 앞선 실행에서 받은 것 — 표시 그대로
+      const md = date.slice(5).replace('-', '/')
       return {
         ...s,
-        title: `${baseTitle} — ${md} 수집분 (오늘 수집 실패)`,
-        baseTitle,
-        carriedFrom: from,
+        title: `${s.title} — ${md} 수집분 (오늘 수집 실패)`,
+        baseTitle: s.title,
+        carriedFrom: date,
         items,
       }
     })
   }
   return []
+}
+
+// ---------- Reddit 장기 장애 알림 ----------
+
+// 이 일수 이상 연속으로 Reddit 수집이 실패하면 워크플로우 마지막 스텝을 실패시켜 사람에게 알린다.
+// 1~2일짜리 일시 장애(429 등)는 백업 cron·이어 싣기로 버티므로 알리지 않는다.
+export const REDDIT_ALERT_STREAK_DAYS = 3
+
+// 그날 브리핑에서 Reddit을 새로 받지 못했는지
+export function redditFailedOn(briefing) {
+  if (briefing?.degraded?.includes('reddit')) return true
+  return (briefing?.sections ?? []).some(
+    (s) => (s.carriedFrom && sectionGroup(s) === 'reddit') || s.title === 'Reddit (오늘 수집 실패)',
+  )
+}
+
+// today부터 하루씩 거슬러 올라가며 Reddit이 연속으로 실패한 날 수.
+// getBriefing(date)는 그날 브리핑(없으면 null). 파일이 없는 날에서 멈춘다(그날은 판단할 근거가 없다).
+export function redditOutageStreak(today, getBriefing, { maxDays = 60 } = {}) {
+  let n = 0
+  for (let k = 0; k < maxDays; k++) {
+    const b = getBriefing(shiftDate(today, -k))
+    if (!b || !redditFailedOn(b)) break
+    n++
+  }
+  return n
 }

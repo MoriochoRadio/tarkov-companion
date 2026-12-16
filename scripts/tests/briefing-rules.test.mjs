@@ -5,10 +5,13 @@ import {
   carryOverSections,
   classifyRedditPost,
   dedupeVideos,
+  fetchFirstWorking,
   fetchTextWithRetry,
   isShort,
   isTarkovVideo,
   normalizeTitle,
+  REDDIT_ALERT_STREAK_DAYS,
+  redditOutageStreak,
   retryDelayMs,
   sectionGroup,
   youtubeVideoId,
@@ -215,6 +218,53 @@ test('fetchTextWithRetry: 403·404는 재시도하지 않는다, 네트워크 �
   assert.equal(text, 'ok')
 })
 
+// ---------- 여러 주소 차례로 시도 ----------
+
+// 주소별로 정해 둔 결과를 내는 가짜 fetchText — status가 붙은 Error는 fetchTextWithRetry와 같은 꼴
+function fakeFeeds(byUrl) {
+  const calls = []
+  const fetchText = async (url) => {
+    calls.push(url)
+    const r = byUrl[url]
+    if (typeof r === 'number') {
+      const err = new Error(`HTTP ${r}: ${url}`)
+      err.status = r
+      throw err
+    }
+    if (r instanceof Error) throw r
+    return r
+  }
+  return { calls, fetchText }
+}
+const parseLines = (text) => text.split('\n').filter(Boolean)
+
+test('fetchFirstWorking: 404·403·빈 피드는 다음 주소로 넘어가 처음 성공한 주소를 쓴다', async () => {
+  const f = fakeFeeds({ a: 404, b: 403, c: '', d: 'post1\npost2', e: 'never' })
+  const got = await fetchFirstWorking(['a', 'b', 'c', 'd', 'e'], { fetchText: f.fetchText, parse: parseLines })
+  assert.equal(got.url, 'd')
+  assert.deepEqual(got.entries, ['post1', 'post2'])
+  assert.deepEqual(f.calls, ['a', 'b', 'c', 'd']) // 성공하면 뒤 주소는 두드리지 않는다
+})
+
+test('fetchFirstWorking: 429·5xx·네트워크 오류(재시도 끝)면 다음 주소를 시도하지 않고 멈춘다', async () => {
+  for (const failure of [429, 503, new TypeError('fetch failed')]) {
+    const f = fakeFeeds({ a: 404, b: failure, c: 'post' })
+    await assert.rejects(
+      fetchFirstWorking(['a', 'b', 'c'], { fetchText: f.fetchText, parse: parseLines }),
+      (err) => /HTTP 404: a/.test(err.message) && err.message.includes(String(failure.message ?? failure)),
+    )
+    assert.deepEqual(f.calls, ['a', 'b'])
+  }
+})
+
+test('fetchFirstWorking: 전부 404면 모든 주소의 실패를 메시지에 담아 던진다', async () => {
+  const f = fakeFeeds({ a: 404, b: 404 })
+  await assert.rejects(
+    fetchFirstWorking(['a', 'b'], { fetchText: f.fetchText, parse: parseLines }),
+    /주소 2개 중 성공 없음 — HTTP 404: a \/ HTTP 404: b/,
+  )
+})
+
 // ---------- 이어 붙이기 ----------
 
 const redditSection = (title, n = 2) => ({
@@ -245,10 +295,36 @@ test('carryOverSections: 가장 최근 Reddit 섹션을 날짜 표시와 함께 
   assert.equal(out[0].carriedFrom, '2026-11-09')
   assert.ok(out[0].items.every((i) => !('isNew' in i)))
 
-  // 이어 붙인 섹션을 다음 날 또 이어 붙여도 원래 날짜·제목이 유지된다
-  const again = carryOverSections('reddit', [{ date: '2026-11-10', briefing: { sections: out } }], '2026-11-11')
-  assert.equal(again[0].carriedFrom, '2026-11-09')
-  assert.equal(again[0].title, out[0].title)
+})
+
+test('carryOverSections: 이미 이어 실은 섹션(carriedFrom)은 다시 잇지 않고 실제 수집분을 찾는다', () => {
+  const carried = carryOverSections(
+    'reddit',
+    [{ date: '2026-11-09', briefing: { sections: [redditSection('오늘의 인기 글 (Reddit)')] } }],
+    '2026-11-10',
+  )
+  // 11-11: 어제(11-10) 파일엔 이어 실은 섹션뿐 → 건너뛰고 11-09 실제 수집분을 잇는다
+  const next = carryOverSections(
+    'reddit',
+    [
+      { date: '2026-11-10', briefing: { sections: carried } },
+      { date: '2026-11-09', briefing: { sections: [redditSection('오늘의 인기 글 (Reddit)')] } },
+    ],
+    '2026-11-11',
+  )
+  assert.equal(next[0].carriedFrom, '2026-11-09')
+  assert.equal(next[0].title, '오늘의 인기 글 (Reddit) — 11/09 수집분 (오늘 수집 실패)')
+  // 이어 실은 섹션만 있으면(실제 수집분을 못 찾으면) 빈 배열 → 실패 안내로 간다
+  assert.deepEqual(carryOverSections('reddit', [{ date: '2026-11-10', briefing: { sections: carried } }], '2026-11-11'), [])
+})
+
+test('carryOverSections: 실제 수집일이 3일보다 오래된 글은 잇지 않는다', () => {
+  const fresh = (date) => ({ date, briefing: { sections: [redditSection('오늘의 인기 글 (Reddit)')] } })
+  assert.equal(carryOverSections('reddit', [fresh('2026-11-07')], '2026-11-10')[0].carriedFrom, '2026-11-07')
+  assert.deepEqual(carryOverSections('reddit', [fresh('2026-11-06')], '2026-11-10'), [])
+  // 12-16 실제 사고: 11-18 수집분이 28일째 이어 실리던 상황
+  const chain = { date: '2026-12-15', briefing: { sections: [{ ...redditSection('x'), carriedFrom: '2026-11-18' }] } }
+  assert.deepEqual(carryOverSections('reddit', [chain, fresh('2026-11-18')], '2026-12-16'), [])
 })
 
 test('carryOverSections: 오늘 앞선 실행분이면 표시를 붙이지 않고, 없으면 빈 배열', () => {
@@ -260,4 +336,27 @@ test('carryOverSections: 오늘 앞선 실행분이면 표시를 붙이지 않�
   assert.equal(today[0].title, '오늘의 인기 글 (Reddit)')
   assert.equal(today[0].carriedFrom, undefined)
   assert.deepEqual(carryOverSections('reddit', [{ date: '2026-11-09', briefing: { sections: [] } }], '2026-11-10'), [])
+})
+
+// ---------- Reddit 장기 장애 알림 ----------
+
+test('redditOutageStreak: 오늘부터 거슬러 연속 실패일을 세고, 성공일·파일 없는 날에서 멈춘다', () => {
+  const ok = { sections: [redditSection('오늘의 인기 글 (Reddit)')] }
+  const degraded = { degraded: ['reddit'], sections: [] }
+  const notice = { sections: [{ type: 'community', title: 'Reddit (오늘 수집 실패)', items: [{ title: 'x' }] }] }
+  const carriedOnly = { sections: [{ ...redditSection('x'), carriedFrom: '2026-11-08' }] }
+  const days = (map) => (d) => map[d] ?? null
+
+  assert.equal(REDDIT_ALERT_STREAK_DAYS, 3)
+  // 1~2일 실패는 기준 미만 (알리지 않음)
+  assert.equal(redditOutageStreak('2026-11-10', days({ '2026-11-10': degraded, '2026-11-09': ok })), 1)
+  assert.equal(redditOutageStreak('2026-11-10', days({ '2026-11-10': degraded, '2026-11-09': notice, '2026-11-08': ok })), 2)
+  // 3일 연속(degraded 표시가 없는 옛 파일도 이어 싣기·안내 섹션으로 판단)
+  assert.equal(
+    redditOutageStreak('2026-11-10', days({ '2026-11-10': degraded, '2026-11-09': notice, '2026-11-08': carriedOnly, '2026-11-07': ok })),
+    3,
+  )
+  // 중간에 파일이 없는 날이 있으면 거기서 멈춘다
+  assert.equal(redditOutageStreak('2026-11-10', days({ '2026-11-10': degraded, '2026-11-08': degraded })), 1)
+  assert.equal(redditOutageStreak('2026-11-10', days({ '2026-11-10': ok })), 0)
 })

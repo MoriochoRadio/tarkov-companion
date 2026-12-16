@@ -14,6 +14,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import {
   classifyRedditPost,
+  fetchFirstWorking,
   fetchTextWithRetry,
   isShort,
   isTarkovVideo,
@@ -119,8 +120,17 @@ async function collectWikiChangelog() {
 // 플레어 실측(2026-08~09 브리핑의 Reddit 글 344건): 343건 제목에 [Discussion]·[Screenshot]·
 // [Video]·[Bug]·[Feedback]·[Loot]·[Suggestion]·[IRL]·[Cheating]·[New Player] 같은 태그가
 // 붙어 있다(대소문자 제각각, 앞·뒤 위치도 제각각).
+//
+// 2026-11-19부터 위 top/.rss가 매번 HTTP 404(Reddit이 비로그인 RSS를 막음 — briefing-rules.mjs
+// fetchFirstWorking 주석). 그래서 후보 주소를 앞에서부터 차례로 시도한다. 404·403이면 다음 주소로,
+// 429·5xx는 재시도 후에도 안 되면 멈춘다. 모두 실패하면 generate가 최근 3일 안의 글을 이어 싣거나
+// 실패 안내를 싣고, 3일 넘게 이어지면 워크플로우 마지막 스텝이 실패해 사람에게 알린다.
+// 첫 주소가 원래 쓰던 "일간 인기"(유저 평가로 검증된 글), 다음은 같은 서브의 "지금 인기" 정렬.
+// 2026-12-16 이 PC에서 확인: 둘 다 404(r/gaming도 404, old.reddit은 로그인 302, .json은 403) —
+// 키 없이 되는 Reddit 주소는 현재 없다. Reddit이 다시 열면 코드 수정 없이 바로 복구된다.
+// 비로그인 레이트리밋이 "요청 1번에 remaining 0"이라 주소 하나 늘 때마다 대기 ~1분이 붙는다 → 2개만.
 const SUB = 'https://www.reddit.com/r/EscapefromTarkov'
-const REDDIT_TOP_FEED = `${SUB}/top/.rss?t=day&limit=25`
+const REDDIT_FEEDS = [`${SUB}/top/.rss?t=day&limit=25`, `${SUB}/hot/.rss?limit=25`]
 
 // 분류 규칙(제목 [태그] = 플레어 기준)은 briefing-rules.mjs classifyRedditPost
 
@@ -155,10 +165,12 @@ function parseAtomEntries(xml, max) {
 }
 
 async function collectReddit() {
-  const entries = parseAtomEntries(await getText(REDDIT_TOP_FEED), 25)
-  if (entries.length === 0) {
-    throw new Error('Reddit 인기글 피드에서 글을 하나도 읽지 못함')
-  }
+  const { url, entries } = await fetchFirstWorking(REDDIT_FEEDS, {
+    fetchText: getText,
+    parse: (xml) => parseAtomEntries(xml, 25),
+    log: (m) => console.log(`  ${m}`),
+  })
+  console.log(`  reddit 피드: ${url}`)
   const items = []
   const counts = new Map()
   for (const e of entries) {

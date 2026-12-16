@@ -18,7 +18,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { maskProfanity } from './mask-profanity.mjs'
-import { carryOverSections, dedupeVideos, youtubeVideoId } from './briefing-rules.mjs'
+import { carryOverSections, dedupeVideos, shiftDate, youtubeVideoId } from './briefing-rules.mjs'
 
 // 로컬 테스트 시 실제 데이터를 건드리지 않도록 OUTPUT_DIR로 출력 경로 변경 가능
 const OUTPUT_DIR = process.env.OUTPUT_DIR ?? 'public/data/briefings'
@@ -89,12 +89,6 @@ const CARRY_OVER_LOOKBACK_DAYS = 3
 // 이 일수 안의 브리핑에 이미 실린 영상 id는 다시 싣지 않는다
 const VIDEO_DEDUPE_DAYS = 3
 
-function shiftDate(d, days) {
-  const t = new Date(`${d}T00:00:00Z`)
-  t.setUTCDate(t.getUTCDate() + days)
-  return t.toISOString().slice(0, 10)
-}
-
 async function loadBriefing(d) {
   try {
     return JSON.parse(await readFile(path.join(OUTPUT_DIR, `${d}.json`), 'utf8'))
@@ -150,7 +144,10 @@ function carriedSectionsFor(group) {
       ? previousDays.filter((p) => p.ago <= CARRY_OVER_LOOKBACK_DAYS)
       : []),
   ]
-  const carried = carryOverSections(group, candidates, date)
+  // 이미 이어 실은 섹션은 다시 잇지 않고, 실제 수집일이 3일 안인 섹션만 쓴다 (briefing-rules.mjs)
+  const carried = carryOverSections(group, candidates, date, {
+    maxAgeDays: CARRY_OVER_LOOKBACK_DAYS,
+  })
   // 오늘 앞선 실행에서 이미 받아 둔 것을 그대로 쓰는 경우엔 오늘 데이터가 온전하다
   if (carried.length && carried.every((s) => !s.carriedFrom)) degraded.delete(group)
   return carried
@@ -158,7 +155,13 @@ function carriedSectionsFor(group) {
 
 function unavailableNotice(group) {
   const name = { reddit: 'Reddit', youtube: 'YouTube', steam: 'Steam', wikiChangelog: 'EFT 위키' }[group] ?? group
-  const why = /HTTP 429/.test(failedGroups.get(group) ?? '') ? ' (요청 과다 HTTP 429)' : ''
+  const message = failedGroups.get(group) ?? ''
+  // 404·403이 섞여 있으면 그게 근본 원인(주소가 막힘) — 뒤따른 429는 다음 주소를 두드리다 맞은 것
+  const why = /HTTP 40[34]/.test(message)
+    ? ` (${name}이 비로그인 접근을 막음 HTTP ${message.match(/HTTP (40[34])/)[1]})`
+    : /HTTP 429/.test(message)
+      ? ' (요청 과다 HTTP 429)'
+      : ''
   return {
     type: 'community',
     title: `${name} (오늘 수집 실패)`,
