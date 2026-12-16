@@ -41,6 +41,10 @@ export function TickerBar({ onPick }: { onPick: (name: string) => void }) {
 
   return (
     <div className="ticker" aria-label="48시간 급등/급락 티커">
+      <span className="ticker-label" aria-hidden>
+        48h
+      </span>
+      <div className="ticker-viewport">
       {rows.length > 0 && (
         <div className="ticker-track">
           {/* 같은 목록 2벌을 이어 붙여 -50% 이동으로 무한 루프 */}
@@ -65,6 +69,7 @@ export function TickerBar({ onPick }: { onPick: (name: string) => void }) {
           )}
         </div>
       )}
+      </div>
     </div>
   )
 }

@@ -373,25 +373,33 @@ function BuildCard({
                 ),
             )}
           </span>
-          <span className="build-stats num">
+          <span className="build-stats">
             <span>
               <em>트레이더</em>
-              {view.traderCost != null ? formatRub(view.traderCost) : '—'}
-              {view.partial && <span className="dim">+α</span>}
+              <span className="bs-val num">
+                {view.traderCost != null ? formatRub(view.traderCost) : '—'}
+                {view.partial && <span className="dim">+α</span>}
+              </span>
             </span>
             <span>
               <em>플리 포함</em>
-              {view.cheapCost != null ? formatRub(view.cheapCost) : '—'}
-              {view.partial && <span className="dim">+α</span>}
+              <span className="bs-val num">
+                {view.cheapCost != null ? formatRub(view.cheapCost) : '—'}
+                {view.partial && <span className="dim">+α</span>}
+              </span>
             </span>
             <span>
               <em>에르고</em>
-              <Delta base={view.ergoBase} final={view.ergo} />
+              <span className="bs-val num">
+                <Delta base={view.ergoBase} final={view.ergo} />
+              </span>
               {view.ergo != null && <StatBar pct={view.ergo} />}
             </span>
             <span>
               <em>수직반동</em>
-              <Delta base={view.recoilBase} final={view.recoil} lowerIsBetter />
+              <span className="bs-val num">
+                <Delta base={view.recoilBase} final={view.recoil} lowerIsBetter />
+              </span>
               {view.recoil != null && <StatBar pct={100 - view.recoil / 5} />}
             </span>
           </span>

@@ -1,6 +1,5 @@
 import { fetchMapLinks, fetchMaps, type MapExtract, type TarkovMap } from '../api/maps'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { useTilt } from '../hooks/useTilt'
 import { ErrorState, TableSkeleton } from './Skeleton'
 
 const FACTION_LABELS: Record<MapExtract['faction'], string> = {
@@ -64,17 +63,16 @@ function MapCard({
   map: TarkovMap
   links: { label: string; url: string }[]
 }) {
-  const tilt = useTilt<HTMLElement>()
   const portraits = bossPortraits(map)
   return (
-    <section
-      className="map-card"
-      ref={tilt.ref}
-      onMouseMove={tilt.onMove}
-      onMouseLeave={tilt.onLeave}
-    >
-      {/* 보스 초상화 배너 + 초대형 맵 이름 — 이미지 출처는 아이템 아이콘과 동일(tarkov.dev) */}
+    <section className="map-card">
+      {/* 맵 이름 띠 + 보스 초상화 — 이름이 그림과 겹치지 않게 칸을 나눔 (Phase 48).
+          이미지 출처는 아이템 아이콘과 동일(tarkov.dev) */}
       <div className="map-banner">
+        <div className="map-titles">
+          <h2 className="map-name">{map.name}</h2>
+          <span className="map-code">{map.normalizedName}</span>
+        </div>
         {portraits.length > 0 && (
           <div className="map-banner-bosses" aria-hidden>
             {portraits.map((p) => (
@@ -82,8 +80,6 @@ function MapCard({
             ))}
           </div>
         )}
-        <span className="map-code">{map.normalizedName}</span>
-        <h2 className="map-name">{map.name}</h2>
       </div>
       <dl className="map-facts">
         <div>

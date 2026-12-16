@@ -1,35 +1,33 @@
 /* ============================================================
-   디자인 토큰 — "클린 데이터 터미널 + 타르코프 도색"
+   디자인 토큰 — "야전 기록부" (2026-12 리뉴얼, Phase 48)
+   올리브 블랙 바탕 · 본(bone) 화이트 글자 · 블레이즈 오렌지 신호색.
+   모서리는 각지게(2~4px), 제목은 스텐실풍 Black Han Sans, 숫자는 모노.
    색·간격·타이포를 전부 여기서 관리. 컴포넌트는 토큰만 참조.
    ============================================================ */
 :root {
-  /* 색: 그래파이트 베이스 — Phase 11에서 전반적으로 한 단계 어둡게/밝게 벌려 대비 강화 */
-  --bg: #0e1216;
-  --bg-raised: #161c22; /* 카드 */
-  --bg-inset: #0b0e11; /* 입력창 등 한 단계 들어간 면 */
-  --bg-hover: #1d2630;
-  --border: #28313b;
-  --border-strong: #3a4754;
+  /* 바탕: 따뜻한 올리브 블랙 4단 */
+  --bg: #11120e;
+  --bg-raised: #191a15; /* 카드 */
+  --bg-inset: #0c0d0a; /* 입력창 등 한 단계 들어간 면 */
+  --bg-hover: #22241d;
+  --border: #2d2f26;
+  --border-strong: #4a4d3e;
 
-  /* 색: 텍스트 3단계 (대비 상향) */
-  --text: #e4e7ea;
-  --text-2: #a4adb6;
-  /* --text-3: 보조/라벨용. #6e7882는 카드 배경 위 3.8:1로 본문 AA(4.5) 미달이라
-     #7d8791로 상향 — 기본/카드/입력 배경 모두에서 4.5:1 이상 (WCAG AA) */
-  --text-3: #7d8791;
+  /* 글자 3단계 — 전부 카드(--bg-raised) 위 4.5:1 이상 (text-3 5.2:1) */
+  --text: #ebe7da;
+  --text-2: #b7b3a3;
+  --text-3: #8f8c7c;
 
-  /* 색: 포인트 — 탄 골드 단일 액센트 */
-  --accent: #c9b482;
-  --accent-bright: #ddc99a;
-  --accent-ink: #16120a; /* 액센트 위에 올리는 잉크색 */
+  /* 신호색 — 블레이즈 오렌지 단일 액센트 (카드 위 7.0:1) */
+  --accent: #f08a2c;
+  --accent-bright: #ffa65a;
+  --accent-ink: #1a0d02; /* 액센트 위 글자 (7.6:1) */
 
-  /* 색: 시맨틱 (채도 낮게) */
-  --warn: #d4a04a; /* 머스터드/오렌지 — 경고 */
-  --up: #84b48c; /* 시세 상승 — 차분한 초록 */
-  --down: #c98078;
-  /* 완료/충족 — 밝은 초록. 진행도 체크·받을 수 있음·정크박스 충족 등에 공용.
-     (--up보다 밝아 "내가 끝냈다"는 능동 액션을 또렷이 알림) */
-  --ok: #7fd98c;
+  /* 시맨틱 */
+  --warn: #e6b740; /* 앰버 — 경고·이어 실은 옛 수집분 */
+  --up: #96c46c; /* 시세 상승 */
+  --down: #f06a5e; /* 시세 하락 */
+  --ok: #a8de74; /* 완료/충족 */
 
   /* 간격 */
   --sp-1: 4px;
@@ -39,17 +37,18 @@
   --sp-5: 24px;
   --sp-6: 40px;
 
-  /* 타이포 — 본문은 작게 유지, 디스플레이는 화면급으로 (대비 6배 이상) */
+  /* 타이포 — 본문 Pretendard, 제목 Black Han Sans(스텐실풍 한글 고딕), 데이터 모노 */
   --font-sans: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
-  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --font-display: 'Black Han Sans', 'Pretendard Variable', Pretendard, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, 'Pretendard Variable', Pretendard, 'Malgun Gothic', monospace; /* 한글은 Pretendard로 폴백 — 모노 폴백 글꼴의 넓은 한글 방지 */
   --fs-body: 0.92rem;
   --fs-sub: 0.8rem;
-  --fs-label: 0.7rem; /* 소형 대문자 섹션 라벨 */
-  --fs-display: clamp(2.6rem, 8vw, 5.4rem); /* 마스트헤드 타이틀 */
-  --fs-display-2: clamp(1.7rem, 4.2vw, 2.7rem); /* 맵 이름·퀘스트 타이틀 */
+  --fs-label: 0.74rem; /* 소형 라벨 */
+  --fs-display: clamp(1.9rem, 4.6vw, 3rem); /* 페이지 제목 */
+  --fs-display-2: clamp(1.5rem, 3.4vw, 2.2rem); /* 맵 이름·퀘스트 타이틀 */
 
-  --radius: 10px;
-  --radius-sm: 6px;
+  --radius: 4px;
+  --radius-sm: 3px;
 
   color-scheme: dark;
 }
@@ -69,6 +68,8 @@ body {
   font-family: var(--font-sans);
   font-size: var(--fs-body);
   line-height: 1.55;
+  word-break: keep-all; /* 한국어 어절 단위 줄바꿈 — "신규 영/상" 같은 낱자 끊김 방지 */
+  overflow-wrap: break-word;
 }
 
 /* 숫자는 전부 모노스페이스 + tabular-nums */
@@ -79,133 +80,73 @@ body {
   text-align: right;
 }
 
-/* 소형 대문자 섹션 라벨 — 군용 디테일은 이 정도만 */
+/* 소형 섹션 라벨 — 대문자·자간 벌리기 없이 굵기로만 구분 */
 .section-label {
   display: block;
   font-size: var(--fs-label);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-3);
 }
 
 /* ============================================================
-   마스트헤드 — 탭 진입을 알리는 화면급 디스플레이 타이포
+   마스트헤드 — 페이지 제목. 도구 화면이라 화면을 잡아먹지 않는 크기로,
+   스텐실풍 제목 + 밑줄 왼쪽 끝에 오렌지 "테이프" 한 토막
    ============================================================ */
 .masthead {
-  padding: var(--sp-5) 0 var(--sp-5);
-  margin-bottom: var(--sp-4);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-5) 0 var(--sp-3);
+  margin-bottom: var(--sp-5);
   border-bottom: 1px solid var(--border);
 }
 
-.masthead-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin: 0 0 var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.masthead-index {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.masthead-rule {
-  width: 42px;
-  height: 1px;
+.masthead::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 56px;
+  height: 3px;
   background: var(--accent);
-  opacity: 0.7;
 }
 
 .masthead-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 900;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+  font-weight: 400; /* Black Han Sans는 단일 굵기 — 합성 볼드 금지 */
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   color: var(--text);
   text-wrap: balance;
 }
 
-.masthead-dot {
-  color: var(--accent);
-}
-
+/* 브리핑 날짜 스탬프 — 모노 숫자, 각진 테두리 */
 .masthead-date {
-  margin: var(--sp-3) 0 0;
+  margin: 0 0 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: clamp(1.05rem, 2.6vw, 1.55rem);
+  font-size: 0.86rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--text-2);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* 키네틱 마스트헤드 — 탭 전환마다(key 리마운트) 글자가 아래에서 차오름.
-   글자 span의 delay는 인라인 스태거. clip은 줄 단위 overflow로 처리 */
-.masthead-kinetic {
-  display: inline-block;
+.masthead-date b {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .masthead-kinetic span {
-    display: inline-block;
-    animation: mast-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .masthead-dot {
-    display: inline-block;
-    animation: mast-dot 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms both;
-  }
-
-  .masthead-eyebrow-text {
-    animation: mast-fade 420ms ease-out 120ms both;
-  }
-
-  .masthead-rule {
-    transform-origin: left;
-    animation: mast-rule 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .masthead-date {
-    animation: mast-fade 420ms ease-out 300ms both;
-  }
-}
-
-@keyframes mast-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.45em);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes mast-dot {
-  from {
-    opacity: 0;
-    transform: scale(0);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes mast-rule {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
+  .masthead-title {
+    animation: mast-fade 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
@@ -220,35 +161,10 @@ body {
   }
 }
 
-/* 첫 로드 오케스트레이션 — 헤더→티커→탭바가 순서대로 내려앉음 (1회) */
-@media (prefers-reduced-motion: no-preference) {
-  .app-header {
-    animation: load-drop 420ms ease-out both;
-  }
-
-  .ticker {
-    animation: load-drop 420ms ease-out 80ms both;
-  }
-
-  .tabs-wrap {
-    animation: load-drop 420ms ease-out 160ms both;
-  }
-}
-
-@keyframes load-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (max-width: 640px) {
   .masthead {
-    padding: var(--sp-4) 0;
+    padding: var(--sp-4) 0 var(--sp-3);
+    margin-bottom: var(--sp-4);
   }
 }
 
@@ -330,19 +246,6 @@ body {
   height: 100%;
 }
 
-/* 가장자리 비네트 — canvas 비용 없이 CSS로 */
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 42%,
-    rgba(8, 10, 12, 0.6) 100%
-  );
-}
-
 .hero-content {
   position: relative;
   z-index: 1;
@@ -351,103 +254,79 @@ body {
   text-align: center;
 }
 
-.hero-kicker {
+/* 로고: 마크 + 워드마크, 스캔 와이프 리빌 1회 */
+.hero-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
   margin: 0;
-  font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.38em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  animation: fade-up 500ms ease-out both;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 6vw, 3.4rem);
+  white-space: nowrap;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--text);
+  animation: logo-wipe 650ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
 }
 
-/* 로고: 스캔 와이프 리빌 + 짧은 글리치 한 번 (남발 금지) */
-.hero-logo {
-  margin: var(--sp-3) 0 0;
-  font-size: clamp(1.6rem, 7vw, 3.8rem);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
-  color: var(--text);
-  animation:
-    logo-wipe 650ms ease-out 200ms both,
-    logo-glitch 220ms steps(2) 880ms;
+.hero-mark {
+  width: clamp(44px, 1.2em, 64px);
+  height: clamp(44px, 1.2em, 64px);
+  flex-shrink: 0;
+}
+
+.hero-mark path {
+  fill: var(--accent);
+}
+
+.hero-mark rect {
+  fill: var(--bg);
 }
 
 .hero-logo .logo-accent {
   color: var(--accent);
 }
 
-/* 탄 골드 라인이 좌→우로 그려짐 */
-.hero-rule {
-  width: min(340px, 64%);
-  height: 2px;
-  margin: var(--sp-4) auto;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: rule-draw 550ms ease-out 1000ms forwards;
-}
-
 .hero-sub {
-  margin: 0;
+  max-width: 34em;
+  margin: var(--sp-4) auto 0;
   color: var(--text-2);
   font-size: 1rem;
-  animation: fade-up 500ms ease-out 1150ms both;
+  line-height: 1.6;
+  text-wrap: balance;
+  animation: fade-up 420ms ease-out 600ms both;
 }
 
 .hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-3) var(--sp-6);
-  margin: var(--sp-6) 0 var(--sp-5);
-}
-
-.hero-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  animation: fade-up 500ms ease-out both;
-}
-
-.hero-stat-num {
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: var(--accent);
-  text-align: center;
-}
-
-.hero-stat-label {
-  font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin: var(--sp-2) 0 var(--sp-5);
   color: var(--text-3);
+  font-size: 0.82rem;
+  text-align: center;
+  animation: fade-up 420ms ease-out 900ms both;
 }
 
 .hero-enter {
-  padding: 12px 44px;
+  min-height: 48px;
+  padding: 0 48px;
   background: var(--accent);
   border: none;
   border-radius: var(--radius-sm);
   color: var(--accent-ink);
   font-family: var(--font-sans);
   font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 800;
   cursor: pointer;
-  animation: fade-up 500ms ease-out 1500ms both;
-  transition: background-color 120ms ease, transform 120ms ease;
+  animation: fade-up 420ms ease-out 1000ms both;
+  transition: background-color 120ms ease;
 }
 
 .hero-enter:hover {
   background: var(--accent-bright);
-  transform: translateY(-1px);
 }
 
 .hero-enter:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--text);
   outline-offset: 3px;
 }
 
@@ -455,7 +334,7 @@ body {
   margin: var(--sp-3) 0 0;
   color: var(--text-3);
   font-size: var(--fs-sub);
-  animation: fade-up 500ms ease-out 1700ms both;
+  animation: fade-up 420ms ease-out 1100ms both;
 }
 
 /* ============================================================
@@ -472,8 +351,12 @@ body {
   height: 100%;
 }
 
+/* 사전 렌더 포스터는 옛 그래파이트(#101418) 배경이 구워져 있음 → lighten 합성으로
+   어두운 바탕을 지우고 가장자리를 페이드해 상자 테두리가 보이지 않게 */
 .weapon-poster {
   object-fit: contain;
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
 }
 
 /* 히어로 중앙 — 로고 아래 */
@@ -490,10 +373,11 @@ body {
 
 .weapon-switch {
   margin-top: 2px;
+  min-height: 32px;
   padding: 4px 14px;
   background: none;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: 2px;
   color: var(--text-2);
   font-family: var(--font-sans);
   font-size: var(--fs-sub);
@@ -524,28 +408,7 @@ body {
   }
 }
 
-@keyframes logo-glitch {
-  0% {
-    transform: translateX(2px);
-    opacity: 0.75;
-  }
-  50% {
-    transform: translateX(-2px) skewX(-1.5deg);
-    opacity: 0.9;
-  }
-  100% {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes rule-draw {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* 급등/급락: 지난 방문에 없던 항목 — 골드 펄스 1회 */
+/* 급등/급락: 지난 방문에 없던 항목 — 액센트 배경이 한 번 빠져나감 */
 @keyframes pulse-gold {
   from {
     background-color: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -560,21 +423,8 @@ body {
 }
 
 @media (max-width: 640px) {
-  .hero-kicker {
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-  }
-
   .hero-sub {
     font-size: var(--fs-body);
-  }
-
-  .hero-stats {
-    gap: var(--sp-3) var(--sp-5);
-  }
-
-  .hero-stat-num {
-    font-size: 1.5rem;
   }
 }
 
@@ -584,68 +434,206 @@ body {
     transition: none;
   }
 
-  .hero-kicker,
   .hero-logo,
   .hero-sub,
-  .hero-stat,
+  .hero-stats,
   .hero-enter,
   .hero-hint {
     animation: none;
-  }
-
-  .hero-rule {
-    animation: none;
-    transform: scaleX(1);
   }
 }
 
 /* ============================================================
    레이아웃 골격
    ============================================================ */
-/* 상시 배경 — 히어로 캔버스를 약하게 깐 것. 콘텐츠 뒤(z-index -1) */
-.ambient-bg {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  opacity: 0.13;
-  pointer-events: none;
-}
-
 .app {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: var(--sp-5) var(--sp-4) var(--sp-6);
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
 }
 
 /* ============================================================
-   시세 티커 바 — 헤더 아래 가로 흐름
+   헤더 — 로고 마크 + 워드마크 / 태그라인 / 빠른 검색
+   ============================================================ */
+.app-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  padding: var(--sp-2) 0 var(--sp-4);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.logo-mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.logo-mark path {
+  fill: var(--accent);
+}
+
+.logo-mark rect {
+  fill: var(--bg);
+}
+
+.logo .logo-accent {
+  color: var(--accent);
+}
+
+.tagline {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sub);
+  min-width: 0;
+}
+
+/* 인라인 SVG 아이콘 공통 — 1.5 스트로크, 글자색 상속 */
+.ico {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  vertical-align: -0.125em;
+}
+
+.palette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--sp-3);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sub);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease,
+    background-color 140ms ease;
+}
+
+.palette-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.palette-btn kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 6px;
+  color: var(--text-3);
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tagline {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .logo {
+    font-size: 1.12rem;
+  }
+
+  .logo-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* 폰: 단축키 안내 숨김 */
+  .palette-btn kbd {
+    display: none;
+  }
+
+  .palette-btn {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+
+/* 아주 좁은 폰: 아이콘만 (이름은 aria-label이 읽어 줌) */
+@media (max-width: 400px) {
+  .palette-btn {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .palette-btn > span {
+    display: none;
+  }
+
+  .palette-btn .ico {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ============================================================
+   시세 티커 — 헤더 아래 가로 흐름. 왼쪽에 고정 라벨
    ============================================================ */
 .ticker {
-  min-height: 42px;
-  margin-bottom: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
+  display: flex;
+  align-items: stretch;
+  min-height: 40px;
+  margin-bottom: var(--sp-3);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-inset);
+}
+
+.ticker-label {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ticker-viewport {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  /* 좌우 끝을 살짝 페이드 — 흐르다 잘리는 느낌 완화 */
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 4%,
-    #000 96%,
-    transparent
-  );
+  /* 오른쪽 끝만 페이드 — 흐르다 잘리는 느낌 완화 */
+  mask-image: linear-gradient(to right, #000 92%, transparent);
 }
 
 .ticker-track {
   display: inline-flex;
   width: max-content;
-  animation: ticker-scroll 48s linear infinite;
+  animation: ticker-scroll 60s linear infinite;
 }
 
-.ticker:hover .ticker-track {
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
   animation-play-state: paused;
 }
 
@@ -653,28 +641,34 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-right: var(--sp-5);
-  padding: 9px 2px;
+  margin: 0;
+  padding: 8px var(--sp-3);
   background: none;
   border: none;
+  border-right: 1px solid var(--border);
   color: var(--text-2);
   font-family: var(--font-sans);
   font-size: var(--fs-sub);
   white-space: nowrap;
   cursor: pointer;
-  transition: color 120ms ease;
+  transition: color 120ms ease, background-color 120ms ease;
 }
 
 .ticker-item:hover {
-  color: var(--accent);
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.ticker-item:focus-visible {
+  outline-offset: -2px;
 }
 
 .ticker-item img {
   width: 22px;
   height: 22px;
   object-fit: contain;
-  background: var(--bg-inset);
-  border-radius: 4px;
+  background: var(--bg-raised);
+  border-radius: 2px;
 }
 
 .ticker-item .num {
@@ -693,36 +687,9 @@ body {
   }
 
   /* 흐르지 않는 대신 손으로 넘겨볼 수 있게 */
-  .ticker {
+  .ticker-viewport {
     overflow-x: auto;
   }
-}
-
-.app-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-2) var(--sp-4);
-  margin-bottom: var(--sp-5);
-}
-
-.logo {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  color: var(--text);
-}
-
-.logo .logo-accent {
-  color: var(--accent);
-}
-
-.tagline {
-  margin: 0;
-  color: var(--text-3);
-  font-size: var(--fs-sub);
 }
 
 .app-footer {
@@ -733,69 +700,56 @@ body {
   font-size: var(--fs-sub);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--sp-2) var(--sp-4);
   justify-content: space-between;
 }
 
 .app-footer a {
   color: var(--text-2);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
 }
 
 .app-footer a:hover {
   color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 /* ============================================================
-   탭바 — 모바일에서 가로 스크롤.
-   스크롤하면 상단에 붙는 유리 바 — 긴 목록(퀘스트 등)에서도 탭 접근 유지
+   내비 — 그룹 탭(굵은 글자 + 오렌지 바) / 서브 탭(각진 세그먼트).
+   스크롤하면 상단에 붙음 (불투명 — 블러 없음)
    ============================================================ */
 .tabs-wrap {
   position: sticky;
   top: 0;
   z-index: 50;
-  margin-bottom: var(--sp-5);
-  padding-top: var(--sp-2);
+  margin-bottom: var(--sp-2);
   background: var(--bg);
-}
-
-/* 데스크톱: 반투명 + 블러 — 배경 레이더 캔버스가 비쳐 보이는 유리 질감.
-   모바일은 블러 비용을 피해서 불투명 유지 */
-@media (min-width: 641px) {
-  @supports (backdrop-filter: blur(1px)) {
-    .tabs-wrap {
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
-      backdrop-filter: blur(10px);
-    }
-  }
+  box-shadow: 0 6px 12px -8px rgb(0 0 0 / 0.6);
 }
 
 .tabs {
   position: relative; /* 슬라이딩 인디케이터 기준 */
   display: flex;
-  gap: var(--sp-1);
-  border-bottom: 1px solid var(--border);
+  gap: 0;
+  border-bottom: 1px solid var(--border-strong);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-/* 활성 탭 밑줄 — 1px 기준 폭을 translateX+scaleX로만 이동/신축 */
+/* 활성 그룹 밑줄 — 1px 기준 폭을 translateX+scaleX로만 이동/신축 */
 .tab-indicator {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 1px;
   height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(
-    to right,
-    var(--accent),
-    var(--accent-bright)
-  );
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 180ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -803,15 +757,21 @@ body {
 .tabs-more {
   position: absolute;
   inset: 0 0 1px auto; /* 하단 보더는 가리지 않게 1px 띄움 */
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 56px;
-  padding-right: 2px;
+  width: 48px;
   pointer-events: none; /* 마지막 탭 클릭을 막으면 안 됨 */
-  background: linear-gradient(to right, transparent, var(--bg) 75%);
-  color: var(--accent);
-  font-size: 1.1rem;
+  background: linear-gradient(to right, transparent, var(--bg) 70%);
+}
+
+.tabs-more::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  transform: translateY(-50%) rotate(45deg);
 }
 
 .tabs::-webkit-scrollbar {
@@ -819,30 +779,32 @@ body {
 }
 
 .tabs button {
+  min-height: 44px;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--text-2);
-  padding: var(--sp-2) var(--sp-3) 10px;
+  padding: 0 var(--sp-4);
   font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: color 120ms ease, background-color 140ms ease;
 }
 
 .tabs button:hover {
-  color: var(--accent-bright);
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--text);
+  background: var(--bg-hover);
 }
 
 .tabs button.active {
-  color: var(--accent);
-  font-weight: 700;
-  /* 밑줄은 .tab-indicator가 그림 (슬라이딩 모션). 활성 칸에 옅은 배경을 깔아 존재감 강화 */
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.tabs button:focus-visible,
+.sub-tabs button:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Phase 23 그룹 내비 — 그룹 줄(.tabs 재사용)과 서브 줄이 각자 스크롤·힌트를 가짐 */
@@ -850,11 +812,11 @@ body {
   position: relative;
 }
 
-/* 서브 탭: 그룹 안의 페이지들 — 그룹 밑줄 탭과 위계가 구분되는 칩 스타일 */
+/* 서브 탭: 그룹 안의 페이지들 — 붙어 있는 각진 세그먼트 */
 .sub-tabs {
   display: flex;
-  gap: var(--sp-1);
-  padding: var(--sp-2) 0 2px;
+  gap: 0;
+  padding: var(--sp-2) 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -864,55 +826,55 @@ body {
 }
 
 .sub-tabs button {
-  background: color-mix(in srgb, var(--bg-raised) 60%, transparent);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  min-height: 38px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  margin-left: -1px;
   color: var(--text-2);
   cursor: pointer;
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 500;
-  padding: 5px 12px;
+  padding: 0 14px;
   white-space: nowrap;
-  transition: color 120ms ease, border-color 120ms ease,
-    background-color 140ms ease;
+  transition: color 120ms ease, background-color 140ms ease;
+}
+
+.sub-tabs button:first-child {
+  margin-left: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.sub-tabs button:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .sub-tabs button:hover {
-  color: var(--accent-bright);
-  border-color: var(--border-strong);
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg-raised));
+  color: var(--text);
+  background: var(--bg-hover);
 }
 
-/* 활성 서브 탭은 채워서(accent) 위계를 또렷이 — 어느 페이지인지 한눈에 */
+/* 활성 서브 탭은 채워서(accent) — 어느 페이지인지 한눈에 */
 .sub-tabs button.active {
+  position: relative;
+  z-index: 1;
   color: var(--accent-ink);
   background: var(--accent);
   border-color: var(--accent);
   font-weight: 700;
-  box-shadow: 0 1px 8px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-/* 데스크톱에선 내비 버튼이 작아 보임 → 큼직하게(과하지 않게).
-   모바일은 가로 스크롤이라 기존 콤팩트 크기를 유지한다 */
 @media (min-width: 641px) {
-  .tabs {
-    gap: var(--sp-2);
-  }
   .tabs button {
-    font-size: 1.02rem;
-    font-weight: 600;
-    padding: 11px var(--sp-4) 13px;
-    letter-spacing: -0.005em;
+    font-size: 1rem;
+    padding: 0 var(--sp-5);
+    min-height: 48px;
   }
 
-  .sub-tabs {
-    gap: var(--sp-2);
-    padding-top: var(--sp-3);
-  }
   .sub-tabs button {
-    font-size: 0.92rem;
-    padding: 8px 16px;
+    font-size: 0.9rem;
+    padding: 0 18px;
   }
 }
 
@@ -944,11 +906,10 @@ body {
 
 .data-table th {
   background: var(--bg-inset);
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 700;
+  border-bottom-color: var(--border-strong);
 }
 
 .data-table th.num {
@@ -1093,7 +1054,7 @@ th.star-col {
   display: inline-block;
   margin-left: 6px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.72rem;
   font-weight: 700;
   vertical-align: middle;
@@ -1188,11 +1149,12 @@ button.btn-ext {
 .search-input,
 .level-input,
 select {
+  min-height: 40px;
   background: var(--bg-inset);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   color: var(--text);
-  padding: 9px var(--sp-3);
+  padding: 8px var(--sp-3);
   font-family: var(--font-sans);
   font-size: var(--fs-body);
 }
@@ -1209,10 +1171,23 @@ select {
 
 .search-input:focus-visible,
 .level-input:focus-visible,
-select:focus-visible {
-  outline: 1px solid var(--accent);
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 0;
   border-color: var(--accent);
+}
+
+.search-input::placeholder,
+.level-input::placeholder {
+  color: var(--text-3);
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--accent);
 }
 
 .toolbar {
@@ -1409,261 +1384,264 @@ select:focus-visible {
 }
 
 /* ============================================================
-   브리핑
+   브리핑 — 야전 일지: 헤드라인 한 줄 → 섹션별 "테이프 띠" 머리 → 글 목록.
+   섹션은 전체 폭으로 쌓고, 글이 많으면 섹션 안에서 2단 (높이 불균형 빈칸 없음)
    ============================================================ */
-.briefing-headline {
-  font-size: clamp(1.25rem, 2.6vw, 1.7rem);
-  font-weight: 800;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.briefing-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.briefing-stepper {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.briefing-stepper select {
+  min-height: 44px;
+  min-width: 0;
+  border-radius: 0;
+  margin: 0 -1px;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+}
+
+.briefing-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.briefing-step:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.briefing-step:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.briefing-step:hover:not(:disabled) {
+  background: var(--bg-hover);
   color: var(--accent);
-  margin: var(--sp-1) 0 var(--sp-5);
-  line-height: 1.4;
+}
+
+.briefing-step:disabled {
+  color: var(--border-strong);
+  cursor: default;
+}
+
+.briefing-nav .hint {
+  color: var(--text-3);
+  font-size: var(--fs-sub);
+}
+
+.briefing-headline {
+  max-width: 40em;
+  margin: 0 0 var(--sp-5);
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.45;
   letter-spacing: -0.01em;
+  color: var(--text);
   text-wrap: balance;
 }
 
-/* 오늘 브리핑 미생성 안내 — 장애가 아니라 "대기 중"임을 부드럽게 알리는 톤 */
-.briefing-stale {
+.briefing-period {
+  display: inline-block;
+  margin-left: var(--sp-3);
+  color: var(--text-3);
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: 0.2em;
+}
+
+/* 오늘 브리핑 미생성 / 소스 수집 실패 안내 — 앰버 톤, 장애가 아니라 "대기"의 어조 */
+.briefing-stale,
+.briefing-degraded {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
   margin: 0 0 var(--sp-4);
   padding: var(--sp-2) var(--sp-3);
-  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--warn) 8%, var(--bg-raised));
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg-raised));
   color: var(--text-2);
   font-size: var(--fs-sub);
   line-height: 1.5;
 }
 
-.briefing-section {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--sp-4) var(--sp-5);
-  margin-bottom: var(--sp-4);
+.briefing-degraded .ico {
+  color: var(--warn);
+  transform: translateY(0.12em);
 }
 
-.briefing-section h2 {
+.briefing-degraded b {
+  color: var(--text);
+}
+
+.briefing-degraded {
+  margin-bottom: var(--sp-5);
+}
+
+.briefing-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.briefing-section {
+  min-width: 0;
+}
+
+/* 퀘스트·스토리·해금 상세도 같은 섹션 틀을 씀 — 머리 없이 h2만 있는 경우 */
+.briefing-section > h2 {
+  margin: 0 0 var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid var(--text);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.quest-actions + .briefing-section {
+  margin-top: var(--sp-5);
+}
+
+.briefing-section + .briefing-section {
+  margin-top: var(--sp-6);
+}
+
+.briefing-feed > .briefing-section + .briefing-section {
+  margin-top: 0;
+}
+
+/* 섹션 머리 — 아이콘 + 제목 + 건수, 아래 굵은 선 */
+.bsec-head {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  font-size: 0.98rem;
-  font-weight: 700;
-  margin: 0 0 var(--sp-3);
+  gap: 10px;
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid var(--text);
 }
 
-/* 골드 틱 — 섹션 제목 왼쪽의 작은 군용 마커 */
-.briefing-section h2::before {
-  content: '';
-  width: 3px;
-  height: 0.95em;
-  flex-shrink: 0;
-  background: var(--accent);
+.bsec-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
-/* 큰 벤토 칸은 제목도 크게 — 칸 크기 차등을 타이포까지 이어줌 */
-.briefing-section.bento-lg h2 {
-  font-size: 1.15rem;
+.bsec-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
 }
 
-.briefing-section.warning {
-  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
-  background: color-mix(in srgb, var(--warn) 7%, var(--bg-raised));
+.bsec-count {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
-.briefing-section.warning h2 {
+/* 버그·이슈: 경고색 머리 */
+.briefing-section.warning .bsec-head {
+  border-bottom-color: var(--warn);
+}
+
+.briefing-section.warning .bsec-icon,
+.briefing-section.warning .bsec-head h2 {
   color: var(--warn);
 }
 
-/* 벤토 그리드 — 6열 기준, 칸 크기를 차등(lg 4칸 / sm 2칸 / wide 전체).
-   warning과 영상은 항상 전체 폭 */
-.briefing-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--sp-4);
-  align-items: stretch;
+/* 이어 실은 옛 수집분 — 머리선을 점선으로, 글은 한 톤 낮춤. 오늘 것으로 오해하지 않게 */
+.briefing-section.carried .bsec-head {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--border-strong);
 }
 
-.briefing-grid > .briefing-section {
-  margin-bottom: 0;
-  min-width: 0;
-  animation: fade-up 200ms ease-out both; /* delay는 인라인 stagger */
-}
-
-.briefing-section.bento-lg {
-  grid-column: span 4;
-}
-
-.briefing-section.bento-sm {
-  grid-column: span 2;
-}
-
-.briefing-section.bento-wide,
-.briefing-section.warning,
-.briefing-section.videos {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 800px) {
-  .briefing-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .briefing-section.bento-lg,
-  .briefing-section.bento-sm {
-    grid-column: auto;
-  }
-}
-
-/* 타이프라이터 커서 */
-.type-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 3px;
-  vertical-align: -2px;
-  background: var(--accent);
-  animation: caret-blink 0.8s steps(1) infinite;
-}
-
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* 유튜브 카드 — 한 줄 2개(기존 2배 크기), 썸네일 풀블리드 + 하단 그라데이션 오버레이 */
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--sp-4);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.video-card {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--bg-inset);
-  border: 1px solid var(--border);
-  color: var(--text);
-  text-decoration: none;
-  transition: border-color 150ms ease;
-}
-
-.video-card:hover {
-  border-color: var(--accent);
-}
-
-.video-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 220ms ease;
-}
-
-.video-card:hover .video-bg {
-  transform: scale(1.04);
-}
-
-.video-play {
-  position: absolute;
-  inset: 0 0 30% 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-bright);
-  font-size: 2rem;
-  text-shadow: 0 0 16px rgba(8, 10, 12, 0.95);
-  opacity: 0.8;
-  transition: opacity 150ms ease;
-}
-
-.video-card:hover .video-play {
-  opacity: 1;
-}
-
-.video-overlay {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: var(--sp-5) var(--sp-4) var(--sp-3);
-  background: linear-gradient(to top, rgba(8, 10, 12, 0.92), transparent);
-}
-
-.video-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.video-card:hover .video-title {
-  color: var(--accent-bright);
-}
-
-.video-src {
-  display: block;
-  margin-top: 2px;
+.briefing-section.carried .bsec-head h2,
+.briefing-section.carried .bsec-icon {
   color: var(--text-2);
+}
+
+.briefing-section.carried .briefing-item-title {
+  color: var(--text-2);
+}
+
+.bsec-carried {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  padding: 6px var(--sp-3);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--warn) 9%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--fs-sub);
+}
+
+.bsec-carried .ico {
+  color: var(--warn);
+  transform: translateY(0.12em);
+}
+
+.bsec-carried b {
+  color: var(--warn);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
 }
 
-@media (max-width: 640px) {
-  .video-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* 유리 레이어 — 배경 입자가 비치는 데스크톱만. blur는 비싸서 모바일은 불투명 유지 */
-@media (min-width: 641px) {
-  .briefing-section,
-  .map-card,
-  .ticker {
-    background: color-mix(in srgb, var(--bg-raised) 72%, transparent);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
-  }
-
-  .briefing-section.warning {
-    background: color-mix(
-      in srgb,
-      var(--warn) 8%,
-      color-mix(in srgb, var(--bg-raised) 70%, transparent)
-    );
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .briefing-grid > .briefing-section {
-    animation: none;
-  }
-
-  .type-caret {
-    animation: none;
-  }
-}
-
-.briefing-section ul {
+.briefing-list {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* 글이 3건 이상이면 넓은 화면에서 2단 — 세로로 흘러 높이가 들쭉날쭉해도 빈칸이 안 생김 */
+@media (min-width: 900px) {
+  .briefing-list.cols {
+    columns: 2;
+    column-gap: var(--sp-6);
+    column-rule: 1px solid var(--border);
+  }
 }
 
 .briefing-item {
-  padding: var(--sp-3) 0;
-}
-
-.briefing-item + .briefing-item {
-  border-top: 1px solid var(--border);
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--border);
+  break-inside: avoid;
 }
 
 /* 글 항목에 영상 링크가 있으면 우측 미니 썸네일 */
@@ -1678,10 +1656,49 @@ select:focus-visible {
   min-width: 0;
 }
 
+.briefing-item h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.briefing-item-title {
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.briefing-item-title:hover {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* 원문 발췌 — 긴 URL이 카드 밖으로 나가지 않게 아무 데서나 줄바꿈 허용 */
+.briefing-item p {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.briefing-item .briefing-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--sp-3);
+  margin-top: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-sub);
+}
+
 .briefing-item-thumb {
   flex-shrink: 0;
   display: block;
-  width: 104px;
+  width: 112px;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -1694,38 +1711,116 @@ select:focus-visible {
   object-fit: cover;
 }
 
-.briefing-item strong {
-  font-weight: 650;
-}
-
-.briefing-item p {
-  margin: var(--sp-1) 0 var(--sp-2);
-  color: var(--text-2);
-  font-size: var(--fs-body);
-}
-
 .source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--text-3);
   font-size: var(--fs-sub);
   text-decoration: none;
 }
 
+.source-link .ico {
+  width: 0.85em;
+  height: 0.85em;
+}
+
 .source-link:hover {
   color: var(--accent);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .badge-new {
   display: inline-block;
-  margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
+  padding: 1px 6px;
+  border-radius: 2px;
   background: var(--accent);
   color: var(--accent-ink);
+  font-family: var(--font-mono);
   font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  vertical-align: 2px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 영상 — 썸네일 위, 제목 아래 (글자가 그림을 가리지 않게) */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.video-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  transition: border-color 150ms ease;
+}
+
+.video-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-card:hover .video-thumb {
+  border-color: var(--accent);
+}
+
+.video-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.video-card:hover .video-title {
+  color: var(--accent-bright);
+}
+
+.video-src {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-sub);
+}
+
+@media (max-width: 640px) {
+  .briefing-feed {
+    gap: var(--sp-5);
+  }
+
+  .briefing-stepper {
+    flex: 1 1 100%;
+  }
+
+  .briefing-stepper select {
+    flex: 1;
+  }
+
+  .briefing-item-thumb {
+    width: 88px;
+  }
 }
 
 /* 급등/급락 2열 */
@@ -1741,19 +1836,12 @@ select:focus-visible {
 }
 
 .movers-grid h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: 0.95rem;
   margin: 0 0 var(--sp-3);
-}
-
-.movers-grid h2::before {
-  content: '';
-  width: 3px;
-  height: 0.95em;
-  flex-shrink: 0;
-  background: var(--accent);
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid var(--text);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
 }
 
 /* ============================================================
@@ -1816,7 +1904,7 @@ select:focus-visible {
   margin-left: auto;
   padding: 1px 7px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 2px;
   color: var(--text-3);
   font-size: var(--fs-label);
   line-height: 1.6;
@@ -1846,7 +1934,7 @@ select:focus-visible {
   border-radius: var(--radius);
   border: 1px solid var(--border-strong);
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px rgba(201, 180, 130, 0.25);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .quest-hero-text {
@@ -1855,19 +1943,18 @@ select:focus-visible {
 
 .quest-hero-meta {
   margin: 0 0 2px;
-  font-family: var(--font-mono);
   font-size: var(--fs-sub);
-  letter-spacing: 0.05em;
   color: var(--text-2);
 }
 
 .quest-title {
   margin: 0;
   font-size: var(--fs-display-2);
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.015em;
-  color: var(--accent);
+  color: var(--text);
   text-wrap: balance;
 }
 
@@ -1910,7 +1997,7 @@ select:focus-visible {
   display: inline-block;
   margin-left: 6px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -1941,6 +2028,7 @@ select:focus-visible {
 }
 
 .quest-back {
+  min-height: 36px;
   background: var(--bg-raised);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1967,6 +2055,7 @@ select:focus-visible {
 .load-more {
   display: block;
   width: 100%;
+  min-height: 44px;
   margin-top: var(--sp-3);
   padding: var(--sp-3);
   background: var(--bg-raised);
@@ -1994,6 +2083,7 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 36px;
   background: var(--bg-raised);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -2120,60 +2210,60 @@ select:focus-visible {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
-/* 보스 초상화 배너 — 초상화는 우측, 맵 이름 초대형 타이포는 좌하단 */
+/* 맵 이름 띠 — 이름(스텐실 제목) 왼쪽, 보스 초상화 오른쪽. 칸을 나눠 겹침 없음 */
 .map-banner {
-  position: relative;
-  height: 132px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 92px;
   margin: 0 calc(-1 * var(--sp-5)) var(--sp-3);
-  background:
-    linear-gradient(to top, var(--bg-raised) 4%, transparent 60%),
-    linear-gradient(105deg, rgba(201, 180, 130, 0.1), transparent 45%),
-    var(--bg-inset);
+  padding-left: var(--sp-5);
+  background: var(--bg-inset);
   border-bottom: 1px solid var(--border);
 }
 
-.map-banner-bosses {
-  position: absolute;
-  inset: 0 0 0 auto;
+.map-titles {
   display: flex;
+  flex-direction: column;
   justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) 0;
+}
+
+.map-banner-bosses {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  max-width: 55%;
+  overflow: hidden;
 }
 
 .map-banner-bosses img {
-  height: 100%;
-  width: auto;
-  max-width: 96px;
+  height: 92px;
+  width: 68px;
   object-fit: cover;
   object-position: top;
   /* 카드 톤에 묻히게 — 위는 또렷, 아래로 페이드 */
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
-  filter: saturate(0.82);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  filter: saturate(0.75);
 }
 
 .map-code {
-  position: absolute;
-  left: var(--sp-5);
-  bottom: 52px;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
 }
 
 .map-name {
-  position: absolute;
-  left: var(--sp-5);
-  right: var(--sp-3);
-  bottom: var(--sp-2);
   margin: 0;
-  font-size: var(--fs-display-2);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.1;
   color: var(--text);
-  text-shadow: 0 2px 14px rgba(8, 10, 12, 0.7);
 }
 
 .map-facts {
@@ -2321,8 +2411,6 @@ select:focus-visible {
   color: var(--text-3);
   font-size: var(--fs-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-bottom: 2px;
 }
 
@@ -2414,7 +2502,7 @@ select:focus-visible {
   font-size: var(--fs-label);
   font-weight: 600;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid var(--border-strong);
   color: var(--text-2);
   white-space: nowrap;
@@ -2480,7 +2568,7 @@ select:focus-visible {
   position: static;
   flex: 1;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 2px;
   overflow: hidden;
   border: 1px solid var(--border);
 }
@@ -2504,7 +2592,7 @@ select:focus-visible {
   font-weight: 600;
   padding: 0 6px;
   margin-right: var(--sp-2);
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid var(--border-strong);
   color: var(--text-3);
 }
@@ -2609,7 +2697,7 @@ select:focus-visible {
   width: 100%;
   padding: var(--sp-4) var(--sp-2) var(--sp-3);
   background:
-    radial-gradient(ellipse at 50% 0%, #1a222b 0%, var(--bg-raised) 70%);
+    radial-gradient(ellipse at 50% 0%, #21231c 0%, var(--bg-raised) 70%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
@@ -2671,7 +2759,8 @@ select:focus-visible {
   gap: var(--sp-3);
   margin: 0;
   font-size: var(--fs-display-2);
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 
 .station-detail-title img {
@@ -2908,7 +2997,7 @@ select:focus-visible {
 .mod-crumb {
   background: var(--bg-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 4px 12px;
   color: var(--text-2);
   font: inherit;
@@ -3055,6 +3144,7 @@ select:focus-visible {
 }
 
 .mode-seg button {
+  min-height: 40px;
   background: var(--bg-raised);
   border: none;
   padding: var(--sp-2) var(--sp-4);
@@ -3133,7 +3223,7 @@ select:focus-visible {
   display: block;
   aspect-ratio: 5 / 2;
   background:
-    radial-gradient(ellipse at center, #151b21 0%, var(--bg-inset) 75%);
+    radial-gradient(ellipse at center, #1a1b16 0%, var(--bg-inset) 75%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -3160,7 +3250,7 @@ select:focus-visible {
   font-weight: 700;
   font-size: var(--fs-label);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 2px;
 }
 
 .build-cat {
@@ -3170,7 +3260,7 @@ select:focus-visible {
   font-size: var(--fs-label);
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 2px;
 }
 
 .build-body {
@@ -3216,31 +3306,42 @@ select:focus-visible {
 /* 스탯 4개(트레이더·플리·에르고·수직반동) — 좁은 카드에서 가로로 다 안 들어가
    마지막이 overflow:hidden에 잘리던 문제 → 줄바꿈 허용(좁으면 2줄, 넓으면 한 줄) */
 .build-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-4);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   font-size: var(--fs-body);
+  text-align: left;
 }
 
 .build-stats > span {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1 0 auto;
-  min-width: 72px;
+  gap: 3px;
+  min-width: 0;
 }
 
+/* 라벨은 본문 글꼴 — 모노 글꼴로 한글을 그리면 자간이 벌어져 "트 레 이 더"처럼 보임 */
 .build-stats em {
   display: block;
+  font-family: var(--font-sans);
   font-style: normal;
   color: var(--text-3);
   font-size: var(--fs-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
-/* 좋아진 스탯은 골드 — 테마 액센트와 통일 */
+.bs-val {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+/* 좋아진 스탯은 액센트 색 */
 .stat-up {
   color: var(--accent-bright);
   font-weight: 700;
@@ -3250,7 +3351,7 @@ select:focus-visible {
 .stat-bar {
   display: block;
   height: 3px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--bg-inset);
   overflow: hidden;
 }
@@ -3285,8 +3386,6 @@ select:focus-visible {
   color: var(--text-3);
   font-size: var(--fs-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .build-spec dd {
@@ -3414,7 +3513,7 @@ select:focus-visible {
   padding: 1px 7px;
   background: var(--bg-inset);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: var(--fs-label);
   color: var(--text-2);
 }
@@ -3640,8 +3739,6 @@ select:focus-visible {
   color: var(--text-3);
   font-size: var(--fs-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .build-ammo ul {
@@ -3690,61 +3787,10 @@ select:focus-visible {
    원칙: transform/opacity만, 포인터·모션 환경 게이트, 그레인·비네트 금지 유지
    ============================================================ */
 
-/* --- 커서 스포트라이트: 좌표는 lib/spotlight.ts가 --mx/--my로 공급 ---
-   셀렉터 목록은 spotlight.ts의 SELECTOR와 1:1 동기화할 것 */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .briefing-section,
-  .build-card,
-  .station-card,
-  .weapon-card,
-  .prep-row,
-  .trader-group,
-  .mod-slot,
-  .video-card,
-  .map-card {
-    position: relative;
-  }
-
-  .briefing-section::after,
-  .build-card::after,
-  .station-card::after,
-  .weapon-card::after,
-  .prep-row::after,
-  .trader-group::after,
-  .mod-slot::after,
-  .video-card::after,
-  .map-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(
-      240px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--accent) 9%, transparent),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 240ms ease;
-    pointer-events: none;
-  }
-
-  .briefing-section:hover::after,
-  .build-card:hover::after,
-  .station-card:hover::after,
-  .weapon-card:hover::after,
-  .prep-row:hover::after,
-  .trader-group:hover::after,
-  .mod-slot:hover::after,
-  .video-card:hover::after,
-  .map-card:hover::after {
-    opacity: 1;
-  }
-}
-
 /* --- 버튼 마이크로 프레스: 누르는 손맛 — :active라 JS 0 --- */
 @media (prefers-reduced-motion: no-preference) {
   .star-btn {
-    transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .star-btn:active {
@@ -3753,7 +3799,7 @@ select:focus-visible {
 
   /* 즐겨찾기/진행 중이 켜지는 순간 한 번 튀어오름 */
   .star-btn.on {
-    animation: star-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: star-pop 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .prep-step:active:not(:disabled) {
@@ -3800,7 +3846,7 @@ html {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 999px;
+  border-radius: 2px;
   border: 2px solid var(--bg);
 }
 
@@ -3866,7 +3912,7 @@ summary:focus-visible {
   bottom: -3px;
   height: 2px;
   background: color-mix(in srgb, var(--text-3) 55%, transparent);
-  border-radius: 999px;
+  border-radius: 2px;
 }
 
 .ammo-bar.pen {
@@ -4012,7 +4058,7 @@ summary:focus-visible {
   display: inline-block;
   margin-right: var(--sp-2);
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: var(--fs-label);
   font-weight: 700;
 }
@@ -4047,7 +4093,7 @@ summary:focus-visible {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(ellipse at 50% 30%, #181f27 0%, var(--bg-inset) 80%);
+    radial-gradient(ellipse at 50% 30%, #1e2019 0%, var(--bg-inset) 80%);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: var(--sp-2) var(--sp-2) 20px;
@@ -4248,55 +4294,6 @@ summary:focus-visible {
 }
 
 /* --- 커맨드 팔레트 (Ctrl+K) --- */
-.app-header {
-  position: relative;
-}
-
-.palette-btn {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  background: var(--bg-raised);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: var(--sp-2) var(--sp-3);
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--fs-sub);
-  cursor: pointer;
-  transition: border-color 120ms ease, color 120ms ease,
-    background-color 140ms ease, box-shadow 140ms ease;
-}
-
-.palette-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg-raised));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
-}
-
-.palette-btn kbd {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  background: var(--bg-inset);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 1px 6px;
-  color: var(--text-3);
-}
-
-@media (max-width: 640px) {
-  /* 폰: 단축키 안내 숨기고 아이콘만 */
-  .palette-btn kbd,
-  .palette-btn span + kbd {
-    display: none;
-  }
-}
-
 .palette-overlay {
   position: fixed;
   inset: 0;
@@ -4418,65 +4415,6 @@ summary:focus-visible {
   font-size: var(--fs-sub);
 }
 
-/* --- 스크롤 연동 (Chrome 115+ 점진 향상, JS 0) --- */
-
-/* 페이지 스크롤 진행 바 — 미지원 브라우저는 scaleX(0)으로 안 보임 */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 60;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-progress {
-      animation: progress-grow linear both;
-      animation-timeline: scroll();
-    }
-  }
-}
-
-@keyframes progress-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* 목록 카드가 뷰포트에 들어올 때 차오르는 리빌 — 스크롤 위치에 직접 연동.
-   to 키프레임을 비워 완료 후에는 어떤 값도 덮어쓰지 않음 (틸트 등과 공존).
-   map-card는 JS 틸트가 transform을 쓰므로 제외 */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .prep-row,
-    .build-card,
-    .weapon-grid > li,
-    .station-grid > li,
-    .trader-group,
-    .mod-slot {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-}
-
-@keyframes reveal-up {
-  from {
-    opacity: 0.15;
-    transform: translateY(18px);
-  }
-}
-
 /* ============================================================
    모바일 반응형
    ============================================================ */
@@ -4557,8 +4495,6 @@ summary:focus-visible {
     color: var(--text-3);
     font-size: var(--fs-label);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     margin-right: var(--sp-3);
   }
 
@@ -4633,7 +4569,7 @@ summary:focus-visible {
   display: inline-block;
   margin-left: 8px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -4654,7 +4590,7 @@ summary:focus-visible {
   margin-right: 4px;
   padding: 0 6px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: 2px;
   color: var(--text-3);
   font-size: 0.66rem;
   font-weight: 700;
@@ -4795,7 +4731,7 @@ summary:focus-visible {
 .badge-ready {
   display: inline-block;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -5250,7 +5186,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 30%, #181f27 0%, var(--bg-inset) 80%);
+  background: radial-gradient(ellipse at 50% 30%, #1e2019 0%, var(--bg-inset) 80%);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 6px;
@@ -5466,7 +5402,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 30%, #181f27 0%, var(--bg-inset) 80%);
+  background: radial-gradient(ellipse at 50% 30%, #1e2019 0%, var(--bg-inset) 80%);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 4px;
@@ -6441,7 +6377,7 @@ summary:focus-visible {
 }
 
 .mapmark-focus::before {
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.6);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -6664,5 +6600,16 @@ summary:focus-visible {
   .mapview {
     height: 52vh;
     min-height: 260px;
+  }
+}
+
+/* ============================================================
+   Phase 48 — 터치 타깃: 폰에서는 자주 누르는 버튼을 44px 이상으로
+   ============================================================ */
+@media (max-width: 640px) {
+  .btn-ext,
+  .quest-back,
+  .mode-seg button {
+    min-height: 44px;
   }
 }

@@ -19,6 +19,12 @@ import { ErrorState, TableSkeleton } from './Skeleton'
 import { StarButton } from './StarButton'
 import { StorylineView } from './StorylineView'
 
+// 위키 CDN 핫링크 이미지는 위키 쪽에서 파일이 바뀌면 404가 남 → 깨진 그림 아이콘 대신 칸째 숨김
+function hideBrokenShot(e: React.SyntheticEvent<HTMLImageElement>) {
+  const li = e.currentTarget.closest('li')
+  if (li) li.hidden = true
+}
+
 const PAGE_SIZE = 60
 // 데이터 도착 직후 첫 화면은 소량만 그려 단일 레이아웃 패스를 짧게 유지
 // (저사양 기기에서 큰 패스 하나가 수 초 프리즈로 증폭되는 것을 실측으로 확인)
@@ -125,8 +131,8 @@ function QuestDetail({
         )}
         <div className="quest-hero-text">
           <p className="quest-hero-meta">
-            {quest.trader.name} · {quest.map?.name ?? '맵 무관'} · 요구 레벨{' '}
-            {quest.minPlayerLevel}
+            {quest.trader.name} · {quest.map?.name ?? '맵 무관'} ·{' '}
+            {quest.minPlayerLevel > 0 ? `요구 레벨 ${quest.minPlayerLevel}` : '레벨 제한 없음'}
           </p>
           <h2 className="quest-title">
             {quest.displayName}
@@ -177,7 +183,7 @@ function QuestDetail({
       </div>
 
       <section className="briefing-section">
-        <h2>🎯 목표</h2>
+        <h2>목표</h2>
         <ul className="quest-objectives">
           {quest.objectives.map((o) => (
             <li key={o.id}>
@@ -190,7 +196,7 @@ function QuestDetail({
 
       {guide && (
         <section className="briefing-section">
-          <h2>📖 공략</h2>
+          <h2>공략</h2>
           <ol className="guide-steps">
             {guide.steps.map((step, i) => (
               // 일부 생성분에 "1단계:" 번호가 박혀 있음 — <ol>이 번호를 매기므로 제거
@@ -215,7 +221,12 @@ function QuestDetail({
                     }
                     title="클릭하면 크게"
                   >
-                    <img src={img.url} alt={img.caption} loading="lazy" />
+                    <img
+                          src={img.url}
+                          alt={img.caption}
+                          loading="lazy"
+                          onError={hideBrokenShot}
+                        />
                   </button>
                   {img.caption && <span className="dim">{img.caption}</span>}
                 </li>
@@ -239,7 +250,7 @@ function QuestDetail({
 
       {itemObjectives.length > 0 && (
         <section className="briefing-section">
-          <h2>📦 필요 아이템</h2>
+          <h2>필요 아이템</h2>
           <p className="hint" style={{ margin: '0 0 8px' }}>
             ±로 모은 개수를 기록 — “내 진행”의 통합 체크리스트와 같은 저장소라 바로
             반영됩니다 · <span className="badge-fir">FIR</span> = 레이드 획득만 인정
@@ -300,7 +311,7 @@ function QuestDetail({
       )}
 
       <section className="briefing-section">
-        <h2>🎁 보상</h2>
+        <h2>보상</h2>
         <ul className="quest-objectives">
           {quest.experience > 0 && <li>경험치 +{formatNumber(quest.experience)}</li>}
           {quest.rewards.standing.map((s) => (
@@ -325,7 +336,7 @@ function QuestDetail({
 
       {(quest.requires.length > 0 || quest.unlocks.length > 0) && (
         <section className="briefing-section">
-          <h2>🔗 퀘스트 체인</h2>
+          <h2>퀘스트 체인</h2>
           {quest.requires.length > 0 && (
             <p>
               <span className="dim">선행:</span> {quest.requires.map(questLink)}
@@ -665,7 +676,9 @@ export function QuestsTab() {
                 </span>
               </td>
               <td className="dim" data-label="맵">{q.map?.name ?? '무관'}</td>
-              <td className="num" data-label="레벨">{q.minPlayerLevel}</td>
+              <td className="num" data-label="레벨" title={q.minPlayerLevel > 0 ? undefined : '레벨 제한 없음'}>
+                {q.minPlayerLevel > 0 ? q.minPlayerLevel : '—'}
+              </td>
             </tr>
           ))}
         </tbody>

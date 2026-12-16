@@ -96,7 +96,7 @@ export function CommandPalette({
             kind: 'quest',
             id: quest.id,
             label: quest.displayName,
-            sub: `퀘스트 · ${quest.trader.name} · 레벨 ${quest.minPlayerLevel}+`,
+            sub: `퀘스트 · ${quest.trader.name}${quest.minPlayerLevel > 0 ? ` · 레벨 ${quest.minPlayerLevel}+` : ''}`,
           })
         }
       }

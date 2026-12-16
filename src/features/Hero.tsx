@@ -3,30 +3,10 @@ import { fetchBriefingDates } from '../api/briefings'
 import { fetchCounts } from '../api/tarkov'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { startHeroCanvas } from '../lib/heroCanvas'
-import { CountUp } from './CountUp'
 import { HeroWeapon } from './WeaponShowcase'
 
 // 풀스크린 히어로 인트로 — 첫 방문자 전용 (게이트는 App.tsx의 shouldShowHero).
 // 절대 원칙: 매일 쓰는 사람을 방해하지 않는다 — 재방문/PWA에선 아예 안 뜸
-
-function Stat({
-  value,
-  label,
-  delay,
-}: {
-  value: number | null
-  label: string
-  delay: number
-}) {
-  return (
-    <div className="hero-stat" style={{ animationDelay: `${delay}ms` }}>
-      <span className="hero-stat-num num">
-        {value == null ? '—' : <CountUp value={value} />}
-      </span>
-      <span className="hero-stat-label">{label}</span>
-    </div>
-  )
-}
 
 export function Hero({ onEnter }: { onEnter: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -88,25 +68,30 @@ export function Hero({ onEnter }: { onEnter: () => void }) {
     >
       <canvas ref={canvasRef} className="hero-canvas" aria-hidden />
       <div className="hero-content">
-        <p className="hero-kicker">Escape From Tarkov · Korean Companion</p>
         <h1 className="hero-logo">
-          TARKOV<span className="logo-accent">&nbsp;COMPANION</span>
+          <svg className="hero-mark" viewBox="0 0 64 64" aria-hidden>
+            <path d="M2 2H50L62 14V62H2Z" />
+            <rect x="13" y="15" width="38" height="9" />
+            <rect x="27.5" y="27" width="9" height="23" />
+          </svg>
+          <span>
+            TARKOV <span className="logo-accent">COMPANION</span>
+          </span>
         </h1>
-        <div className="hero-rule" aria-hidden />
-        <HeroWeapon />
         <p className="hero-sub">
-          실시간 플리마켓 시세 · 가성비 분석 · 매일 아침 자동 브리핑
+          타르코프 한국어 컴패니언 — 플리마켓 시세, 퀘스트·은신처 진행, 매일 아침 자동 브리핑
         </p>
-        <div className="hero-stats">
-          {/* 로고 리빌(~1.2s)이 끝난 뒤 하나씩 등장 */}
-          <Stat value={stats?.items ?? null} label="추적 중 아이템" delay={1250} />
-          <Stat value={stats?.briefings ?? null} label="발행한 브리핑" delay={1370} />
-          <Stat value={stats?.quests ?? null} label="수록 퀘스트" delay={1490} />
-        </div>
+        <HeroWeapon />
+        {/* 라이브 수치는 큰 숫자 카드 대신 한 줄 기록으로 */}
+        <p className="hero-stats num" aria-live="polite">
+          {stats
+            ? `아이템 ${stats.items.toLocaleString('ko-KR')} · 퀘스트 ${stats.quests.toLocaleString('ko-KR')} · 브리핑 ${stats.briefings.toLocaleString('ko-KR')}회`
+            : '데이터 확인 중…'}
+        </p>
         <button className="hero-enter" onClick={beginLeave} autoFocus>
           입장하기
         </button>
-        <p className="hero-hint">스크롤해도 바로 입장됩니다</p>
+        <p className="hero-hint">스크롤하거나 Enter를 눌러도 들어갑니다</p>
       </div>
     </section>
   )

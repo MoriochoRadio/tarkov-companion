@@ -3,8 +3,8 @@
 // CPU 4x 스로틀 검증 부담 대비 이득이 없어 2D로 결정 (입자는 스프라이트
 // 프리렌더, 격자는 오프스크린 1회 렌더라 프레임당 비용이 작음)
 
-const GOLD = '201, 180, 130' // var(--accent) #c9b482
-const ASH_GRAY = '176, 182, 188'
+const GOLD = '240, 138, 44' // var(--accent) #f08a2c (이름은 옛 탄 골드 시절 그대로)
+const ASH_GRAY = '190, 186, 170'
 
 interface Ash {
   x: number
@@ -60,9 +60,9 @@ export function startHeroCanvas(
   {
     const sctx = sprite.getContext('2d')!
     const g = sctx.createRadialGradient(128, 128, 0, 128, 128, 128)
-    g.addColorStop(0, 'rgba(140, 148, 156, 0.55)')
-    g.addColorStop(0.55, 'rgba(140, 148, 156, 0.18)')
-    g.addColorStop(1, 'rgba(140, 148, 156, 0)')
+    g.addColorStop(0, 'rgba(150, 146, 130, 0.55)')
+    g.addColorStop(0.55, 'rgba(150, 146, 130, 0.18)')
+    g.addColorStop(1, 'rgba(150, 146, 130, 0)')
     sctx.fillStyle = g
     sctx.fillRect(0, 0, 256, 256)
   }

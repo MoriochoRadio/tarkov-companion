@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   fetchBriefing,
   fetchBriefingDates,
@@ -8,15 +8,24 @@ import {
   type BriefingSection,
 } from '../api/briefings'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { Icon, type IconName } from './Icon'
 import { ErrorState, TableSkeleton } from './Skeleton'
 
-// 섹션 타입별 표시 (warning은 CSS에서 강조)
-const SECTION_BADGES: Record<string, string> = {
-  news: '📰',
-  tips: '💡',
-  community: '💬',
-  warning: '⚠️',
-  videos: '🎬',
+// 섹션 타입별 아이콘 (warning·carried는 CSS에서 강조)
+const SECTION_ICONS: Record<string, IconName> = {
+  news: 'news',
+  tips: 'tips',
+  community: 'community',
+  warning: 'warning',
+  videos: 'videos',
+}
+
+// degraded 소스 키 → 화면 이름
+const SOURCE_NAMES: Record<string, string> = {
+  reddit: 'Reddit',
+  youtube: 'YouTube',
+  steam: 'Steam 뉴스',
+  wikiChangelog: '위키 패치노트',
 }
 
 function formatDate(date: string): string {
@@ -26,48 +35,22 @@ function formatDate(date: string): string {
   return `${date} (${weekday})`
 }
 
+// "2026-11-18" → "11/18"
+function shortDate(date: string): string {
+  const [, m, d] = date.split('-')
+  return m && d ? `${Number(m)}/${Number(d)}` : date
+}
+
+// 두 YYYY-MM-DD 사이 일수 (b − a)
+function daysBetween(a: string, b: string): number {
+  const ms = Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)
+  return Number.isFinite(ms) ? Math.round(ms / 86400000) : 0
+}
+
 // 브리핑 파일은 KST 날짜로 명명되므로(collect-briefing.mjs), 방문자 로컬 타임존과
 // 무관하게 KST 기준 오늘을 구해 "최신 = 오늘"인지 판정한다
 function kstToday(): string {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10)
-}
-
-// 헤드라인 타이프라이터 — 같은 문서는 세션 중 1회만 (날짜를 오가도 다시 안 침)
-const typedOnce = new Set<string>()
-
-function TypewriterHeadline({ text, docKey }: { text: string; docKey: string }) {
-  const [skip] = useState(
-    () =>
-      typedOnce.has(docKey) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  const [n, setN] = useState(skip ? text.length : 0)
-
-  useEffect(() => {
-    if (skip) return
-    // 헤드라인이 길어도 총 1.2초 안에 끝나도록 스텝 크기 조절
-    const step = Math.max(1, Math.ceil(text.length / 40))
-    const id = setInterval(() => {
-      setN((prev) => {
-        const next = Math.min(text.length, prev + step)
-        if (next >= text.length) {
-          clearInterval(id)
-          typedOnce.add(docKey)
-        }
-        return next
-      })
-    }, 30)
-    return () => clearInterval(id)
-    // docKey가 바뀌면 key로 리마운트되므로 의존성은 비움
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return (
-    <p className="briefing-headline" aria-label={text}>
-      {text.slice(0, n)}
-      {n < text.length && <span className="type-caret" aria-hidden />}
-    </p>
-  )
 }
 
 function videoIdFrom(url?: string): string | null {
@@ -78,22 +61,37 @@ function videoIdFrom(url?: string): string | null {
   return m?.[1] ?? null
 }
 
+function NewTag() {
+  return <span className="badge-new">NEW</span>
+}
+
+// 글 한 건 — 제목 자체가 원문 링크(손가락 타깃이 큼), 아래 줄에 출처
 function ListItem({ item }: { item: BriefingItem }) {
   // 링크가 영상이면 우측에 미리보기 썸네일 — 글 카드에도 비주얼 한 점
   const vid = videoIdFrom(item.url)
+  const title = item.url ? (
+    <a className="briefing-item-title" href={item.url} target="_blank" rel="noreferrer">
+      {item.title}
+    </a>
+  ) : (
+    <span className="briefing-item-title">{item.title}</span>
+  )
   return (
     <li className={`briefing-item${vid ? ' has-thumb' : ''}`}>
       <div className="briefing-item-body">
-        <strong>
-          {item.title}
-          {item.isNew && <span className="badge-new">🆕 NEW</span>}
-        </strong>
+        <h3>{title}</h3>
         {item.summary && <p>{item.summary}</p>}
-        {item.url && (
-          <a className="source-link" href={item.url} target="_blank" rel="noreferrer">
-            {item.source ?? '출처'} ↗
-          </a>
-        )}
+        <p className="briefing-item-meta">
+          {item.isNew && <NewTag />}
+          {item.url ? (
+            <a className="source-link" href={item.url} target="_blank" rel="noreferrer">
+              {item.source ?? '출처'}
+              <Icon name="external" />
+            </a>
+          ) : (
+            item.source && <span>{item.source}</span>
+          )}
+        </p>
       </div>
       {vid && (
         <a
@@ -125,28 +123,24 @@ function VideoGrid({ items }: { items: BriefingItem[] }) {
         <ul className="video-grid">
           {cards.map((item, i) => (
             <li key={i}>
-              {/* 풀블리드 썸네일 — 제목은 하단 그라데이션 위에 오버레이 */}
               <a
                 className="video-card"
                 href={item.url}
                 target="_blank"
                 rel="noreferrer"
               >
-                <img
-                  className="video-bg"
-                  src={`https://i.ytimg.com/vi/${videoIdFrom(item.url)}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                />
-                <span className="video-play" aria-hidden>
-                  ▶
+                <span className="video-thumb">
+                  <img
+                    className="video-bg"
+                    src={`https://i.ytimg.com/vi/${videoIdFrom(item.url)}/hqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                  />
                 </span>
-                <span className="video-overlay">
-                  <span className="video-title">
-                    {item.title}
-                    {item.isNew && <span className="badge-new">🆕</span>}
-                  </span>
-                  {item.source && <span className="video-src">{item.source}</span>}
+                <span className="video-title">{item.title}</span>
+                <span className="video-src">
+                  {item.isNew && <NewTag />}
+                  {item.source ?? 'YouTube'}
                 </span>
               </a>
             </li>
@@ -154,7 +148,7 @@ function VideoGrid({ items }: { items: BriefingItem[] }) {
         </ul>
       )}
       {plain.length > 0 && (
-        <ul>
+        <ul className="briefing-list">
           {plain.map((item, i) => (
             <ListItem key={i} item={item} />
           ))}
@@ -164,33 +158,40 @@ function VideoGrid({ items }: { items: BriefingItem[] }) {
   )
 }
 
-// 벤토 크기 패턴 — 일반 섹션을 큰 칸/작은 칸/와이드로 번갈아 배치 (6열 그리드 기준)
-const BENTO_PATTERN = ['bento-lg', 'bento-sm', 'bento-wide'] as const
-
-function Section({
-  section,
-  index,
-  bento,
-}: {
-  section: BriefingSection
-  index: number
-  bento: string
-}) {
+function Section({ section, docDate }: { section: BriefingSection; docDate: string }) {
   const isWarning = section.type === 'warning'
   const isVideos = section.type === 'videos'
+  const carried = section.carriedFrom
+  const title = carried && section.baseTitle ? section.baseTitle : section.title
+  const age = carried ? daysBetween(carried, docDate) : 0
+  const cls = [
+    'briefing-section',
+    isWarning && 'warning',
+    isVideos && 'videos',
+    carried && 'carried',
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
-    <section
-      className={`briefing-section${isWarning ? ' warning' : ''}${isVideos ? ' videos' : ''}${bento ? ` ${bento}` : ''}`}
-      // 카드 stagger 진입 — 늦어도 0.5초 안에 전부 등장
-      style={{ animationDelay: `${Math.min(index * 60, 300)}ms` }}
-    >
-      <h2>
-        {SECTION_BADGES[section.type] ?? '•'} {section.title}
-      </h2>
+    <section className={cls}>
+      <header className="bsec-head">
+        <Icon name={SECTION_ICONS[section.type] ?? 'news'} className="bsec-icon" />
+        <h2>{title}</h2>
+        <span className="bsec-count num">{section.items.length}건</span>
+      </header>
+      {carried && (
+        <p className="bsec-carried">
+          <Icon name="history" />
+          <span>
+            수집 실패 — <b>{shortDate(carried)}</b>에 모은 글을 이어 싣습니다
+            {age > 0 && ` (${age}일 전)`}
+          </span>
+        </p>
+      )}
       {isVideos ? (
         <VideoGrid items={section.items} />
       ) : (
-        <ul>
+        <ul className={`briefing-list${section.items.length >= 3 ? ' cols' : ''}`}>
           {section.items.map((item, i) => (
             <ListItem key={i} item={item} />
           ))}
@@ -198,6 +199,14 @@ function Section({
       )}
     </section>
   )
+}
+
+// 섹션 표시 순서: 오늘의 주의사항 → 오늘 수집분 → 이어 실은 옛 수집분 → 영상
+function rank(section: BriefingSection): number {
+  if (section.type === 'videos') return 3
+  if (section.carriedFrom) return 2
+  if (section.type === 'warning') return 0
+  return 1
 }
 
 // 선택값 인코딩: "d:날짜" = 일일 브리핑, "w:날짜" = 주간 리포트
@@ -265,47 +274,57 @@ export function BriefingTab() {
           브리핑입니다.
         </p>
       )}
-      <div className="toolbar">
-        <select
-          value={key ?? ''}
-          onChange={(e) => setSelected(e.target.value as DocKey)}
-        >
-          <optgroup label="일일 브리핑">
-            {dailyDates.map((d) => (
-              <option key={`d:${d}`} value={`d:${d}`}>
-                {formatDate(d)}
-                {d === dailyDates[0] ? ' — 최신' : ''}
-              </option>
-            ))}
-          </optgroup>
-          {weeklyDates.length > 0 && (
-            <optgroup label="주간 메타 리포트">
-              {weeklyDates.map((d) => (
-                <option key={`w:${d}`} value={`w:${d}`}>
-                  📅 {formatDate(d)} 주간 정리
+      <div className="briefing-nav">
+        <label className="sr-only" htmlFor="briefing-date">
+          브리핑 날짜
+        </label>
+        <div className="briefing-stepper">
+          <button
+            className="briefing-step"
+            disabled={!older}
+            onClick={() => older && setSelected(older)}
+            aria-label="이전 날짜"
+            title="이전 날짜"
+          >
+            <Icon name="prev" />
+          </button>
+          <select
+            id="briefing-date"
+            value={key ?? ''}
+            onChange={(e) => setSelected(e.target.value as DocKey)}
+          >
+            <optgroup label="일일 브리핑">
+              {dailyDates.map((d) => (
+                <option key={`d:${d}`} value={`d:${d}`}>
+                  {formatDate(d)}
+                  {d === dailyDates[0] ? ' — 최신' : ''}
                 </option>
               ))}
             </optgroup>
-          )}
-        </select>
-        <button
-          className="quest-back"
-          disabled={!older}
-          onClick={() => older && setSelected(older)}
-          aria-label="이전 날짜"
-        >
-          ◀ 이전
-        </button>
-        <button
-          className="quest-back"
-          disabled={!newer}
-          onClick={() => newer && setSelected(newer)}
-          aria-label="다음 날짜"
-        >
-          다음 ▶
-        </button>
+            {weeklyDates.length > 0 && (
+              <optgroup label="주간 메타 리포트">
+                {weeklyDates.map((d) => (
+                  <option key={`w:${d}`} value={`w:${d}`}>
+                    {formatDate(d)} 주간 정리
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <button
+            className="briefing-step"
+            disabled={!newer}
+            onClick={() => newer && setSelected(newer)}
+            aria-label="다음 날짜"
+            title="다음 날짜"
+          >
+            <Icon name="next" />
+          </button>
+        </div>
         <span className="hint">
-          {isWeekly ? '매주 월요일 발행' : '매일 오전 9시 자동 발행'}
+          {isWeekly
+            ? '매주 월요일 발행 — 지난 7일 브리핑을 묶은 정리'
+            : '매일 오전 9시(KST) 자동 수집 · 원문 발췌, 번역 없음'}
         </span>
       </div>
 
@@ -316,29 +335,41 @@ export function BriefingTab() {
         <ErrorState message={briefingState.message} onRetry={briefingState.reload} />
       )}
       {briefingState.status === 'ready' && (
-        <article>
-          <TypewriterHeadline
-            key={key}
-            text={briefingState.data.headline}
-            docKey={key ?? ''}
-          />
-          {/* 주의사항을 항상 맨 위로 — 손해 보기 전에 봐야 하는 정보라서 */}
-          <div className="briefing-grid">
-            {(() => {
-              const sorted = [...briefingState.data.sections].sort(
-                (a, b) =>
-                  Number(b.type === 'warning') - Number(a.type === 'warning'),
-              )
-              let regular = 0
-              return sorted.map((section, i) => {
-                const isFull =
-                  section.type === 'warning' || section.type === 'videos'
-                const bento = isFull
-                  ? ''
-                  : BENTO_PATTERN[regular++ % BENTO_PATTERN.length]
-                return <Section key={i} section={section} index={i} bento={bento} />
-              })
-            })()}
+        <article className="briefing-doc">
+          <p className="briefing-headline">
+            {briefingState.data.headline}
+            {briefingState.data.period && (
+              <span className="briefing-period num">
+                {shortDate(briefingState.data.period.from)}–
+                {shortDate(briefingState.data.period.to)} 집계
+              </span>
+            )}
+          </p>
+          {(briefingState.data.degraded?.length ?? 0) > 0 && (
+            <p className="briefing-degraded" role="status">
+              <Icon name="warning" />
+              <span>
+                수집에 실패한 소스:{' '}
+                <b>
+                  {briefingState.data
+                    .degraded!.map((k) => SOURCE_NAMES[k] ?? k)
+                    .join(', ')}
+                </b>{' '}
+                {date === kstToday()
+                  ? '— 오늘 중 자동으로 다시 시도합니다.'
+                  : '— 이 날은 끝내 수집하지 못했습니다.'}
+              </span>
+            </p>
+          )}
+          {/* 주의사항을 항상 맨 위로 — 손해 보기 전에 봐야 하는 정보라서.
+              이어 실은 옛 수집분은 오늘 것 뒤로, 영상은 맨 끝 */}
+          <div className="briefing-feed">
+            {[...briefingState.data.sections]
+              .map((section, i) => ({ section, i }))
+              .sort((a, b) => rank(a.section) - rank(b.section) || a.i - b.i)
+              .map(({ section, i }) => (
+                <Section key={i} section={section} docDate={date} />
+              ))}
           </div>
         </article>
       )}
