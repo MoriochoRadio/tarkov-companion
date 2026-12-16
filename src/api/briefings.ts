@@ -14,9 +14,6 @@ export interface BriefingSection {
   type: SectionType | string
   title: string
   items: BriefingItem[]
-  // Reddit 수집이 통째로 실패한 날 최근 브리핑의 섹션을 이어 실은 경우 (Phase 47)
-  carriedFrom?: string // 원래 수집 날짜 YYYY-MM-DD
-  baseTitle?: string // 날짜 꼬리표가 붙기 전 원래 섹션 제목
 }
 
 export interface Briefing {
@@ -24,8 +21,6 @@ export interface Briefing {
   generatedAt: string
   headline: string
   sections: BriefingSection[]
-  degraded?: string[] // 그날 통째로 수집에 실패한 소스 (reddit·youtube·steam·wikiChangelog)
-  period?: { from: string; to: string } // 주간 리포트 집계 범위
 }
 
 // GitHub Pages 하위 경로(/tarkov-companion/)에서도 동작하도록 BASE_URL 기준으로 fetch

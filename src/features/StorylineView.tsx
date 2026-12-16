@@ -6,12 +6,6 @@ import { useEscapeKey } from '../hooks/useEscapeKey'
 import { STORY_DONE_KEY, useIdSet } from '../lib/favorites'
 import { ErrorState, TableSkeleton } from './Skeleton'
 
-// 위키 CDN 핫링크 이미지는 위키 쪽에서 파일이 바뀌면 404가 남 → 깨진 그림 아이콘 대신 칸째 숨김
-function hideBrokenShot(e: React.SyntheticEvent<HTMLImageElement>) {
-  const li = e.currentTarget.closest('li')
-  if (li) li.hidden = true
-}
-
 // 1.0 메인 스토리라인 — 챕터 카드(진행 순서) → 상세(목표 한국어 + 위키 공략
 // 충실 번역 + 위치 스크린샷). 목표 번역은 storyline.json에 큐레이션(즉시),
 // 공략 본문은 story-guides.yml이 생성하는 별도 JSON(챕터당 수십 KB, 지연 로드)
@@ -140,7 +134,7 @@ function ChapterDetail({
       {chapter.descKo && <p className="story-desc">{chapter.descKo}</p>}
 
       <section className="briefing-section">
-        <h2>목표 ({chapter.objectives.filter((o) => !o.kind).length}단계)</h2>
+        <h2>🎯 목표 ({chapter.objectives.filter((o) => !o.kind).length}단계)</h2>
         <ul className="story-objectives">
           {chapter.objectives.map((o, i) => (
             <ObjectiveLine key={i} o={o} />
@@ -165,7 +159,7 @@ function ChapterDetail({
       )}
       {guide && (
         <section className="briefing-section">
-          <h2>단계별 공략</h2>
+          <h2>📖 단계별 공략</h2>
           {guide.sections.slice(0, visibleSections).map((s, i) => (
             <article key={i} className="story-guide-section">
               <h4 className="story-guide-title">
@@ -182,12 +176,7 @@ function ChapterDetail({
                   {s.images.map((img, j) => (
                     <li key={j}>
                       <button onClick={() => setZoomed(img)} title="클릭하면 크게">
-                        <img
-                          src={img.url}
-                          alt={img.caption}
-                          loading="lazy"
-                          onError={hideBrokenShot}
-                        />
+                        <img src={img.url} alt={img.caption} loading="lazy" />
                       </button>
                       {img.caption && <span className="dim">{img.caption}</span>}
                     </li>

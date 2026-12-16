@@ -82,7 +82,7 @@ function ChainList({
                 {q.displayName}
               </button>
               <span className="dim">
-                {q.trader.name}{q.minPlayerLevel > 0 ? ` · Lv ${q.minPlayerLevel}` : ''}
+                {q.trader.name} · Lv {q.minPlayerLevel}
                 {q.id === unlocking.id && ' · 완료 시 해금'}
               </span>
             </li>
@@ -125,11 +125,11 @@ function UnlockDetail({
       {entry.sources.map((s) => (
         <section className="briefing-section" key={`${s.quest.id}-${s.trader.id}`}>
           <h2>
-            {s.trader.name} LL{s.level}에서 구매 해금 —{' '}
+            🔓 {s.trader.name} LL{s.level}에서 구매 해금 —{' '}
             {s.quest.displayName}
           </h2>
           <p className="hint">
-            {s.quest.minPlayerLevel > 0 ? `퀘스트 요구 레벨 ${s.quest.minPlayerLevel}` : '퀘스트 레벨 제한 없음'} · {s.quest.trader.name}
+            퀘스트 요구 레벨 {s.quest.minPlayerLevel} · {s.quest.trader.name}
             {s.quest.kappaRequired && <span className="badge-kappa">κ</span>}
           </p>
           <ChainList unlocking={s.quest} byId={byId} onQuest={onQuest} />

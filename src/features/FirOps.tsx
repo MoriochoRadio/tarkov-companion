@@ -186,7 +186,7 @@ function QuestSource({
             return (
               <li key={q.id} className={`fir-q-row${isDone ? ' done' : ''}`}>
                 <div className="fir-q-head">
-                  <span className="dim num fir-src-lv">{q.minPlayerLevel > 0 ? `Lv${q.minPlayerLevel}` : "Lv—"}</span>
+                  <span className="dim num fir-src-lv">Lv{q.minPlayerLevel}</span>
                   <span className="fir-q-name">
                     {q.displayName}
                     {q.kappaRequired && <span className="badge-kappa">κ</span>}

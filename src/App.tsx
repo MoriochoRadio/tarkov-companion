@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from 'react'
 import { flushSync } from 'react-dom'
+import { AmbientBackground, pulseAmbient } from './features/AmbientBackground'
 import { AmmoTab } from './features/AmmoTab'
 import { BriefingTab } from './features/BriefingTab'
 import { CommandPalette } from './features/CommandPalette'
@@ -25,21 +26,23 @@ import { UnlocksTab } from './features/UnlocksTab'
 import { ValueTab } from './features/ValueTab'
 import { startAlertPoller } from './lib/alertPoller'
 import { setPendingProfit, setPendingQuest, setPendingSearch } from './lib/searchSeed'
+import { installSpotlight } from './lib/spotlight'
 
-// 순서는 그룹 내비(GROUPS) 순서와 맞춤 — 빠른 검색 팔레트의 탭 목록도 이 순서
+// eyebrow: 마스트헤드 위에 얹는 영문 모노 라벨 — 잡지 코너명처럼.
+// 순서는 그룹 내비(GROUPS) 순서와 맞춤 — 마스트헤드 번호가 그룹 흐름대로 매겨지게
 const TABS = [
-  { key: 'briefing', label: '오늘의 브리핑', Comp: BriefingTab },
-  { key: 'quests', label: '퀘스트', Comp: QuestsTab },
-  { key: 'fir', label: '내 진행', Comp: FirTab },
-  { key: 'planner', label: '플래너', Comp: PlannerTab },
-  { key: 'unlocks', label: '해금', Comp: UnlocksTab },
-  { key: 'search', label: '아이템 검색', Comp: SearchTab },
-  { key: 'value', label: '가성비 랭킹', Comp: ValueTab },
-  { key: 'movers', label: '급등/급락', Comp: MoversTab },
-  { key: 'profit', label: '돈벌이', Comp: ProfitTab },
-  { key: 'ammo', label: '탄약 비교', Comp: AmmoTab },
-  { key: 'modding', label: '모딩', Comp: ModdingTab },
-  { key: 'maps', label: '맵', Comp: MapsTab },
+  { key: 'briefing', label: '오늘의 브리핑', eyebrow: 'DAILY BRIEFING', Comp: BriefingTab },
+  { key: 'quests', label: '퀘스트', eyebrow: 'TASK DATABASE', Comp: QuestsTab },
+  { key: 'fir', label: '내 진행', eyebrow: 'MY PROGRESS', Comp: FirTab },
+  { key: 'planner', label: '플래너', eyebrow: 'RAID PLANNER', Comp: PlannerTab },
+  { key: 'unlocks', label: '해금', eyebrow: 'OFFER UNLOCKS', Comp: UnlocksTab },
+  { key: 'search', label: '아이템 검색', eyebrow: 'ITEM SEARCH', Comp: SearchTab },
+  { key: 'value', label: '가성비 랭킹', eyebrow: 'VALUE PER SLOT', Comp: ValueTab },
+  { key: 'movers', label: '급등/급락', eyebrow: 'MARKET MOVERS', Comp: MoversTab },
+  { key: 'profit', label: '돈벌이', eyebrow: 'PROFIT LAB', Comp: ProfitTab },
+  { key: 'ammo', label: '탄약 비교', eyebrow: 'AMMO CHART', Comp: AmmoTab },
+  { key: 'modding', label: '모딩', eyebrow: 'MOD WORKSHOP', Comp: ModdingTab },
+  { key: 'maps', label: '맵', eyebrow: 'MAP INTEL', Comp: MapsTab },
 ] as const
 
 type TabKey = (typeof TABS)[number]['key']
@@ -81,28 +84,42 @@ function useMoreRight(ref: RefObject<HTMLElement | null>, dep: string): boolean 
   return more
 }
 
-// 브리핑 탭 제목 옆 날짜 스탬프 (KST 기준 오늘 — 브리핑 파일 날짜와 같은 기준)
-function mastheadDate(): { ymd: string; weekday: string } {
-  const d = new Date(Date.now() + 9 * 3600 * 1000)
-  const weekday = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]
+// 마스트헤드의 거대한 날짜 — 브리핑 탭 전용 (모노 숫자)
+function mastheadDate(): string {
+  const d = new Date()
+  const weekday = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]
   const pad = (n: number) => String(n).padStart(2, '0')
-  return {
-    ymd: `${d.getUTCFullYear()}.${pad(d.getUTCMonth() + 1)}.${pad(d.getUTCDate())}`,
-    weekday,
-  }
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${weekday}`
 }
 
-// 페이지 제목 — 도구 화면이라 작고 단단하게. key={active}로 리마운트되어
-// 탭을 바꿀 때 짧은 페이드 1회 (Phase 48에서 글자 단위 스태거·번호 눈썹 라벨 제거)
-function Masthead({ tab }: { tab: (typeof TABS)[number] }) {
-  const date = tab.key === 'briefing' ? mastheadDate() : null
+// 탭 진입을 알리는 화면급 디스플레이 타이포 — "인터랙티브 매거진"의 마스트헤드.
+// 글자 단위 스태거 등장(키네틱 타이포) — App에서 key={active}로 리마운트되어
+// 탭을 바꿀 때마다 다시 재생됨. 스크린리더에는 통짜 라벨만 들림
+function Masthead({ tab, index }: { tab: (typeof TABS)[number]; index: number }) {
   return (
     <header className="masthead">
-      <h2 className="masthead-title">{tab.label}</h2>
-      {date && (
-        <p className="masthead-date">
-          <b>{date.ymd}</b> ({date.weekday}) KST
-        </p>
+      <p className="masthead-eyebrow">
+        <span className="masthead-index">{String(index + 1).padStart(2, '0')}</span>
+        <span className="masthead-rule" aria-hidden />
+        <span className="masthead-eyebrow-text">{tab.eyebrow}</span>
+      </p>
+      <h2 className="masthead-title" aria-label={tab.label}>
+        <span className="masthead-kinetic" aria-hidden>
+          {[...tab.label].map((ch, i) => (
+            <span
+              key={i}
+              style={{ animationDelay: `${i * 30}ms` }}
+            >
+              {ch === ' ' ? ' ' : ch}
+            </span>
+          ))}
+        </span>
+        <span className="masthead-dot" aria-hidden>
+          .
+        </span>
+      </h2>
+      {tab.key === 'briefing' && (
+        <p className="masthead-date">{mastheadDate()}</p>
       )}
     </header>
   )
@@ -144,6 +161,9 @@ export default function App() {
     return () => clearTimeout(t)
   }, [])
 
+  // 카드 커서 스포트라이트 (데스크톱 + 모션 허용 환경 한정)
+  useEffect(() => installSpotlight(), [])
+
   // 가격 알림 폴러 — 알림이 걸려 있을 때만 실제 요청 발생
   useEffect(() => startAlertPoller(), [])
 
@@ -168,7 +188,7 @@ export default function App() {
   // 그룹을 다시 눌렀을 때 마지막에 보던 서브 탭으로 복귀 (세션 한정 — 저장 안 함)
   const lastSubRef = useRef<Record<string, TabKey>>({})
 
-  // 탭 전환 = 장면 전환: View Transitions로 본문 패널만 짧게 와이프
+  // 탭 전환 = 장면 전환: View Transitions로 화면이 와이프되고, 배경 레이더가 1회 펄스
   const switchTab = (key: TabKey, before?: () => void) => {
     lastSubRef.current[groupOf(key).key] = key
     const apply = () => {
@@ -176,6 +196,7 @@ export default function App() {
       setActive(key)
     }
     if (key === active && !before) return
+    pulseAmbient()
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!reduced && document.startViewTransition) {
       // React 상태 갱신을 스냅샷 안에서 동기로 끝내야 전환이 잡힘
@@ -247,29 +268,21 @@ export default function App() {
   return (
     <>
       {showHero && <Hero onEnter={enterDashboard} />}
+      {!showHero && <AmbientBackground />}
+      {/* 페이지 스크롤 진행 바 — CSS scroll() 타임라인 전용, 미지원이면 안 보임 */}
+      <div className="scroll-progress" aria-hidden />
       <div className="app">
         <header className="app-header">
           <h1 className="logo">
-            <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden>
-              <path d="M2 2H50L62 14V62H2Z" />
-              <rect x="13" y="15" width="38" height="9" />
-              <rect x="27.5" y="27" width="9" height="23" />
-            </svg>
-            <span className="logo-word">
-              TARKOV <span className="logo-accent">COMPANION</span>
-            </span>
+            TARKOV<span className="logo-accent">&nbsp;COMPANION</span>
           </h1>
-          <p className="tagline">타르코프 한국어 시세·퀘스트·브리핑</p>
+          <p className="tagline">Escape From Tarkov 한국어 시세·브리핑 대시보드</p>
           <button
             className="palette-btn"
             onClick={() => setPaletteOpen(true)}
-            aria-label="빠른 검색 열기 (Ctrl+K)"
+            aria-label="빠른 검색 열기"
           >
-            <svg className="ico" viewBox="0 0 16 16" aria-hidden>
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="M10.5 10.5 14 14" />
-            </svg>
-            <span>빠른 검색</span>
+            <span aria-hidden>⌕</span> 빠른 검색
             <kbd>Ctrl K</kbd>
           </button>
         </header>
@@ -296,7 +309,11 @@ export default function App() {
               ))}
               <span className="tab-indicator" ref={indicatorRef} aria-hidden />
             </nav>
-            {moreRight && <span className="tabs-more" aria-hidden />}
+            {moreRight && (
+              <span className="tabs-more" aria-hidden>
+                ›
+              </span>
+            )}
           </div>
           {activeGroup.tabs.length > 1 && (
             <div className="nav-row">
@@ -316,7 +333,11 @@ export default function App() {
                   </button>
                 ))}
               </nav>
-              {subMoreRight && <span className="tabs-more" aria-hidden />}
+              {subMoreRight && (
+                <span className="tabs-more" aria-hidden>
+                  ›
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -324,7 +345,7 @@ export default function App() {
           {/* key로 리마운트 → 키네틱 타이포가 탭 전환마다 재생.
               형제인 ActiveComp의 key(탭 키 그대로)와 겹치면 React 재조정이
               깨져 옛 마스트헤드가 DOM에 남음 — 반드시 접두사로 구분 */}
-          <Masthead key={`mast-${active}`} tab={activeTab} />
+          <Masthead key={`mast-${active}`} tab={activeTab} index={activeIndex} />
           <ActiveComp
             key={
               active === 'search'

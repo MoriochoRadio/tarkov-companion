@@ -59,7 +59,7 @@ export function createViewer(
   const key = new THREE.DirectionalLight(0xffffff, 1.0)
   key.position.set(2, 3, 4)
   scene.add(key)
-  const rim = new THREE.DirectionalLight(0xf0a060, 2.4) // 오렌지 림 (Phase 48)
+  const rim = new THREE.DirectionalLight(0xc9b482, 2.4) // 탄 골드 림
   rim.position.set(-2.5, 2.2, -3)
   scene.add(rim)
   const fill = new THREE.DirectionalLight(0x70809a, 0.35)
