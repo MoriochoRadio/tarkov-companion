@@ -41,7 +41,7 @@ public/data/briefings/
 - `items[].isNew` (선택, boolean): 어제 브리핑에 없던 새 이슈면 `true` — 프런트에서 🆕 뱃지 표시
 - 모든 텍스트는 한국어
 - `degraded` (선택, 최상위 string[]): 그날 통째로 수집에 실패한 소스(`reddit`·`youtube`·`steam`·`wikiChangelog`). 있으면 `daily-briefing.yml` guard가 백업 cron에서 다시 수집한다. 다시 성공하면 필드가 사라진다
-- `sections[].carriedFrom`·`baseTitle` (선택): Reddit이 실패한 날 최근 브리핑의 Reddit 섹션을 이어 실은 경우 — 원래 수집 날짜와 원래 섹션 제목. 제목은 "오늘의 인기 글 (Reddit) — 11/09 수집분 (오늘 수집 실패)"처럼 바뀌고 항목의 `isNew`는 떼며, 헤드라인 건수·주간 리포트 집계에서 빠진다. 이어 실을 글이 없으면 "Reddit (오늘 수집 실패)" 안내 섹션(출처 없는 항목 1개)을 싣는다
+- `sections[].carriedFrom`·`baseTitle` (선택): Reddit이 실패한 날 최근 브리핑의 Reddit 섹션을 이어 실은 경우 — 원래 수집 날짜와 원래 섹션 제목. 제목은 "오늘의 인기 글 (Reddit) — 11/09 수집분 (오늘 수집 실패)"처럼 바뀌고 항목의 `isNew`는 떼며, 헤드라인 건수·주간 리포트 집계에서 빠진다. 이어 싣는 건 실제로 수집한 섹션(`carriedFrom` 없는 것)이 최근 3일 안에 있을 때 한 번뿐이다 — 이어 실은 섹션을 다시 잇지 않는다(Phase 49). 이어 실을 글이 없으면 "Reddit (오늘 수집 실패)" 안내 섹션(출처 없는 항목 1개)을 싣는다
 
 ## 주간 메타 리포트 (public/data/weekly/)
 
