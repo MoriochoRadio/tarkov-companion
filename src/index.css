@@ -1421,6 +1421,7 @@ select:focus-visible {
   line-height: 1.4;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  word-break: keep-all;
 }
 
 /* 오늘 브리핑 미생성 안내 — 장애가 아니라 "대기 중"임을 부드럽게 알리는 톤 */
