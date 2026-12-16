@@ -373,25 +373,35 @@ function BuildCard({
                 ),
             )}
           </span>
+          {/* 값 조각(금액·+α, 기본→최종)을 한 줄 span으로 묶음 — 세로 flex에서 조각마다
+              줄이 갈려 숫자가 흩어지던 문제 */}
           <span className="build-stats num">
             <span>
               <em>트레이더</em>
-              {view.traderCost != null ? formatRub(view.traderCost) : '—'}
-              {view.partial && <span className="dim">+α</span>}
+              <span>
+                {view.traderCost != null ? formatRub(view.traderCost) : '—'}
+                {view.partial && <span className="dim">+α</span>}
+              </span>
             </span>
             <span>
               <em>플리 포함</em>
-              {view.cheapCost != null ? formatRub(view.cheapCost) : '—'}
-              {view.partial && <span className="dim">+α</span>}
+              <span>
+                {view.cheapCost != null ? formatRub(view.cheapCost) : '—'}
+                {view.partial && <span className="dim">+α</span>}
+              </span>
             </span>
             <span>
               <em>에르고</em>
-              <Delta base={view.ergoBase} final={view.ergo} />
+              <span>
+                <Delta base={view.ergoBase} final={view.ergo} />
+              </span>
               {view.ergo != null && <StatBar pct={view.ergo} />}
             </span>
             <span>
               <em>수직반동</em>
-              <Delta base={view.recoilBase} final={view.recoil} lowerIsBetter />
+              <span>
+                <Delta base={view.recoilBase} final={view.recoil} lowerIsBetter />
+              </span>
               {view.recoil != null && <StatBar pct={100 - view.recoil / 5} />}
             </span>
           </span>

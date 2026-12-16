@@ -41,7 +41,9 @@
 
   /* 타이포 — 본문은 작게 유지, 디스플레이는 화면급으로 (대비 6배 이상) */
   --font-sans: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
-  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  /* 모노 글꼴엔 한글이 없어 한글이 섞이면 시스템 고정폭 글꼴로 떨어져 자간이 벌어짐 →
+     한글만 Pretendard로 받게 라틴 고정폭 뒤에 끼움 (숫자는 그대로 JetBrains Mono) */
+  --font-mono: 'JetBrains Mono', Consolas, 'Pretendard Variable', Pretendard, 'Courier New', monospace;
   --fs-body: 0.92rem;
   --fs-sub: 0.8rem;
   --fs-label: 0.7rem; /* 소형 대문자 섹션 라벨 */
@@ -1695,13 +1697,22 @@ select:focus-visible {
 }
 
 .briefing-item strong {
+  display: block; /* 요약 없는 글에서 제목과 출처가 한 줄로 붙지 않게 */
   font-weight: 650;
+  overflow-wrap: anywhere; /* 긴 URL·영단어가 카드 밖으로 넘쳐 가로 스크롤이 생기지 않게 */
 }
 
 .briefing-item p {
   margin: var(--sp-1) 0 var(--sp-2);
   color: var(--text-2);
   font-size: var(--fs-body);
+  overflow-wrap: anywhere;
+}
+
+/* 요약이 없으면 제목 바로 아래 출처 — 요약 있을 때와 비슷한 간격 */
+.briefing-item strong + .source-link {
+  display: inline-block;
+  margin-top: var(--sp-1);
 }
 
 .source-link {
@@ -2120,9 +2131,11 @@ select:focus-visible {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
-/* 보스 초상화 배너 — 초상화는 우측, 맵 이름 초대형 타이포는 좌하단 */
+/* 보스 초상화 배너 — 초상화는 우측, 맵 이름 초대형 타이포는 좌하단.
+   이름·코드와 초상화를 칸으로 나눠(flex) 긴 이름이 초상화·코드와 겹치지 않게 함 */
 .map-banner {
   position: relative;
+  display: flex;
   height: 132px;
   margin: 0 calc(-1 * var(--sp-5)) var(--sp-3);
   background:
@@ -2132,17 +2145,36 @@ select:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
+.map-titles {
+  order: -1; /* 이름 칸이 왼쪽 */
+  flex: 1 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1px;
+  padding: 0 var(--sp-3) var(--sp-2) var(--sp-5);
+}
+
+/* 초상화가 있으면 이름 칸은 70%까지 — 넘치는 이름은 줄바꿈, 초상화는 남은 폭에 맞춰 좁아짐 */
+.map-banner:has(.map-banner-bosses) .map-titles {
+  max-width: 70%;
+}
+
 .map-banner-bosses {
-  position: absolute;
-  inset: 0 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
   display: flex;
   justify-content: flex-end;
 }
 
 .map-banner-bosses img {
   height: 100%;
-  width: auto;
-  max-width: 96px;
+  width: 96px;
+  min-width: 0;
+  flex: 0 1 96px; /* 자리가 모자라면 초상화를 좁게 잘라 냄(얼굴 중심) */
   object-fit: cover;
   object-position: top;
   /* 카드 톤에 묻히게 — 위는 또렷, 아래로 페이드 */
@@ -2151,9 +2183,7 @@ select:focus-visible {
 }
 
 .map-code {
-  position: absolute;
-  left: var(--sp-5);
-  bottom: 52px;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: 600;
@@ -2163,11 +2193,9 @@ select:focus-visible {
 }
 
 .map-name {
-  position: absolute;
-  left: var(--sp-5);
-  right: var(--sp-3);
-  bottom: var(--sp-2);
   margin: 0;
+  word-break: keep-all; /* 긴 이름은 낱말 단위로 줄바꿈 ("튜/토리얼"처럼 쪼개지 않게) */
+  overflow-wrap: anywhere;
   font-size: var(--fs-display-2);
   font-weight: 900;
   line-height: 1;
@@ -4294,6 +4322,12 @@ summary:focus-visible {
   .palette-btn kbd,
   .palette-btn span + kbd {
     display: none;
+  }
+
+  /* 빠른 검색 버튼(절대 위치, 폭 약 90px)이 태그라인 끝을 덮지 않게 오른쪽을 비움 */
+  .tagline {
+    padding-right: 100px;
+    word-break: keep-all; /* 줄이 갈리면 낱말 단위로 ("대시보드"가 쪼개지지 않게) */
   }
 }
 

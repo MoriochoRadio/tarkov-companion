@@ -82,8 +82,11 @@ function MapCard({
             ))}
           </div>
         )}
-        <span className="map-code">{map.normalizedName}</span>
-        <h2 className="map-name">{map.name}</h2>
+        {/* 코드·이름을 한 칸에 쌓아 긴 이름이 줄바꿈돼도 코드·초상화와 겹치지 않게 */}
+        <div className="map-titles">
+          <span className="map-code">{map.normalizedName}</span>
+          <h2 className="map-name">{map.name}</h2>
+        </div>
       </div>
       <dl className="map-facts">
         <div>
