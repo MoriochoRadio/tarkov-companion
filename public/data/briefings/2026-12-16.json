@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
-  "generatedAt": "2026-12-16T20:44:01.840+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-16T22:46:02.303+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -29,6 +29,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "I Found Fragas on LABS - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=2IkvkYZkLF8",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 WAITING ROOM",
           "url": "https://www.youtube.com/watch?v=xYkE9Ac_sWo",
