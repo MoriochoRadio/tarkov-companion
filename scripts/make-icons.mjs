@@ -8,15 +8,15 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 
 // favicon.svg와 동일한 마크. 투명 배경판(일반 아이콘)용
 const mark = `
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="#c9b482"/>
-  <rect x="14" y="16" width="36" height="9" rx="2" fill="#101418"/>
-  <rect x="27.5" y="25" width="9" height="23" rx="2" fill="#101418"/>`
+  <path d="M2 2H50L62 14V62H2Z" fill="#f08a2c"/>
+  <rect x="13" y="15" width="38" height="9" fill="#11120e"/>
+  <rect x="27.5" y="27" width="9" height="23" fill="#11120e"/>`
 
 // maskable/애플용: 가장자리가 잘려도 되는 풀블리드 배경 + 안전영역(중앙 80%) 안에 T
 const fullBleed = `
-  <rect width="64" height="64" fill="#c9b482"/>
-  <rect x="17" y="19" width="30" height="7.5" rx="2" fill="#101418"/>
-  <rect x="28.25" y="26.5" width="7.5" height="19" rx="2" fill="#101418"/>`
+  <rect width="64" height="64" fill="#f08a2c"/>
+  <rect x="17" y="18" width="30" height="7.5" fill="#11120e"/>
+  <rect x="28.25" y="28" width="7.5" height="18.5" fill="#11120e"/>`
 
 const ICONS = [
   { file: 'icon-192.png', size: 192, body: mark, transparent: true },
