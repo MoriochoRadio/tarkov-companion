@@ -125,8 +125,8 @@ function QuestDetail({
         )}
         <div className="quest-hero-text">
           <p className="quest-hero-meta">
-            {quest.trader.name} · {quest.map?.name ?? '맵 무관'} · 요구 레벨{' '}
-            {quest.minPlayerLevel}
+            {quest.trader.name} · {quest.map?.name ?? '맵 무관'} ·{' '}
+            {quest.minPlayerLevel > 0 ? `요구 레벨 ${quest.minPlayerLevel}` : '레벨 제한 없음'}
           </p>
           <h2 className="quest-title">
             {quest.displayName}
@@ -665,7 +665,13 @@ export function QuestsTab() {
                 </span>
               </td>
               <td className="dim" data-label="맵">{q.map?.name ?? '무관'}</td>
-              <td className="num" data-label="레벨">{q.minPlayerLevel}</td>
+              <td
+                className="num"
+                data-label="레벨"
+                title={q.minPlayerLevel > 0 ? undefined : '레벨 제한 없음'}
+              >
+                {q.minPlayerLevel > 0 ? q.minPlayerLevel : '—'}
+              </td>
             </tr>
           ))}
         </tbody>

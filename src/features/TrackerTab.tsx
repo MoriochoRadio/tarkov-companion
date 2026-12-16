@@ -416,7 +416,9 @@ function QuestTracker() {
               {selected.quests.slice(0, qVisible).map(({ quest, needs }) => (
                 <li key={quest.id} className="tk-quest">
                   <p className="tk-quest-head">
-                    <span className="dim num">Lv {quest.minPlayerLevel}</span>
+                    <span className="dim num">
+                      {quest.minPlayerLevel > 0 ? `Lv ${quest.minPlayerLevel}` : 'Lv —'}
+                    </span>
                     <span className="tk-quest-name">{quest.displayName}</span>
                     {quest.kappaRequired && <span className="badge-kappa">κ</span>}
                   </p>

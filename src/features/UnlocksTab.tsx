@@ -64,7 +64,7 @@ function ChainList({
       <p className="hint">
         선행 포함 총 {chain.length}개 퀘스트 · 완료{' '}
         <span className="num">{doneCount}</span>/{chain.length} · 체인 최고 요구 레벨{' '}
-        <span className="num">{maxLevel}</span> · ○를 눌러 완료 체크, 이름을 누르면 상세
+        <span className="num">{maxLevel > 0 ? maxLevel : '없음'}</span> · ○를 눌러 완료 체크, 이름을 누르면 상세
       </p>
       <ol className="unlock-chain-list">
         {chain.map((q, i) => {
@@ -82,7 +82,8 @@ function ChainList({
                 {q.displayName}
               </button>
               <span className="dim">
-                {q.trader.name} · Lv {q.minPlayerLevel}
+                {q.trader.name}
+                {q.minPlayerLevel > 0 ? ` · Lv ${q.minPlayerLevel}` : ''}
                 {q.id === unlocking.id && ' · 완료 시 해금'}
               </span>
             </li>
@@ -129,7 +130,10 @@ function UnlockDetail({
             {s.quest.displayName}
           </h2>
           <p className="hint">
-            퀘스트 요구 레벨 {s.quest.minPlayerLevel} · {s.quest.trader.name}
+            {s.quest.minPlayerLevel > 0
+              ? `퀘스트 요구 레벨 ${s.quest.minPlayerLevel}`
+              : '퀘스트 레벨 제한 없음'}{' '}
+            · {s.quest.trader.name}
             {s.quest.kappaRequired && <span className="badge-kappa">κ</span>}
           </p>
           <ChainList unlocking={s.quest} byId={byId} onQuest={onQuest} />

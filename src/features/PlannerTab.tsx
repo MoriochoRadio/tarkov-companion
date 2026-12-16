@@ -697,7 +697,8 @@ export function PlannerTab({
                           )}
                         </span>
                         <span className="planner-quest-meta dim">
-                          {quest.trader.name} · Lv {quest.minPlayerLevel} ·{' '}
+                          {quest.trader.name} ·
+                          {quest.minPlayerLevel > 0 ? ` Lv ${quest.minPlayerLevel} ·` : ''}{' '}
                           {CATS.filter((c) => cats.includes(c.key))
                             .map((c) => c.icon)
                             .join(' ')}
