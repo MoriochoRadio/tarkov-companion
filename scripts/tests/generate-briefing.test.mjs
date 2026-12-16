@@ -287,7 +287,7 @@ function check(files, today) {
   }
 }
 
-test('알림 스텝: Reddit 1~2일 실패는 통과, 3일 연속이면 exit 1 + ::error::', () => {
+test('알림 스텝: Reddit 1~2일 실패는 통과, 3일째에 한 번 exit 1 + ::error::, 4일째부터 통과', () => {
   const down = { degraded: ['reddit'], sections: [] }
   const two = check({ '2026-11-10': down, '2026-11-09': down, '2026-11-08': yesterday }, '2026-11-10')
   assert.equal(two.code, 0)
@@ -298,4 +298,12 @@ test('알림 스텝: Reddit 1~2일 실패는 통과, 3일 연속이면 exit 1 + 
   assert.match(three.stdout, /::error title=Reddit 3일 연속 수집 실패 — 사람 조치 필요::/)
 
   assert.equal(check({ '2026-11-10': yesterday }, '2026-11-10').code, 0)
+
+  // 4일째 이후엔 다시 알리지 않음(장애 한 번당 메일 1통)
+  const four = check(
+    { '2026-11-11': down, '2026-11-10': down, '2026-11-09': down, '2026-11-08': down },
+    '2026-11-11',
+  )
+  assert.equal(four.code, 0)
+  assert.match(four.stdout, /이미 알림/)
 })

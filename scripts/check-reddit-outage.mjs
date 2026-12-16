@@ -4,6 +4,7 @@
 // 워크플로우 실행이 "실패"로 표시된다 → GitHub가 저장소 주인에게 실패 메일을 보낸다(사람 조치 필요).
 // 2026-11-19부터 4주 동안 Reddit이 매일 실패했는데 실행은 늘 "성공"이라 아무도 몰랐던 일의 재발 방지.
 // 1~2일짜리 일시 장애는 백업 cron·이어 싣기로 버티므로 알리지 않는다.
+// 알림은 장애 한 번당 '정확히 3일째' 한 번만 — Reddit이 몇 주씩 막혀 있어도 매일 실패 메일이 쌓이지 않게(주인이 원치 않음).
 //
 // 사용법: node scripts/check-reddit-outage.mjs [YYYY-MM-DD]   (날짜 생략 시 오늘 KST)
 import { readFileSync } from 'node:fs'
@@ -23,7 +24,7 @@ function load(date) {
 }
 
 const streak = redditOutageStreak(today, load)
-if (streak >= REDDIT_ALERT_STREAK_DAYS) {
+if (streak === REDDIT_ALERT_STREAK_DAYS) {
   // ::error:: — Actions 실행 요약 화면에 빨간 주석으로 뜬다
   console.log(
     `::error title=Reddit ${streak}일 연속 수집 실패 — 사람 조치 필요::` +
@@ -33,4 +34,8 @@ if (streak >= REDDIT_ALERT_STREAK_DAYS) {
   )
   process.exit(1)
 }
-console.log(`Reddit 연속 실패 ${streak}일 — 알림 기준(${REDDIT_ALERT_STREAK_DAYS}일) 미만`)
+console.log(
+  streak > REDDIT_ALERT_STREAK_DAYS
+    ? `Reddit 연속 실패 ${streak}일 — ${REDDIT_ALERT_STREAK_DAYS}일째에 이미 알림, 매일 다시 알리지 않음`
+    : `Reddit 연속 실패 ${streak}일 — 알림 기준(${REDDIT_ALERT_STREAK_DAYS}일) 미만`,
+)
