@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-19",
+  "generatedAt": "2026-12-19T00:16:02.886+09:00",
+  "headline": "Escape from Tarkov & Broken Arrow bundle!",
+  "sections": [
+    {
+      "type": "news",
+      "title": "패치노트 (EFT 위키)",
+      "items": [
+        {
+          "title": "패치 1.3.5.1.49322 (14 December 2026)",
+          "summary": "Technical update",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.3.5.1.49322_(14_December_2026)",
+          "source": "EFT 위키 체인지로그"
+        }
+      ]
+    },
+    {
+      "type": "news",
+      "title": "Steam 공식 소식",
+      "items": [
+        {
+          "title": "Escape from Tarkov & Broken Arrow bundle!",
+          "summary": "We’re continuing our series of bundles featuring games where cold calculation and adaptability are the keys to victory. Next up is the Escape from Tarkov & Broken Arrow bundle. If you want to switch from boots-on-the-ground operator action to the perspective of a field commander, this is a great reason to jump in! https://store.steampowered.com/bundle/108582/Escape_from_Tarkov_Broken_Arrow/ The bu",
+          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144158780",
+          "source": "Steam 뉴스",
+          "isNew": true
+        },
+        {
+          "title": "Christmas discounts!",
+          "summary": "Winter Sale has begun, and UNTAR Control season is getting closer! To celebrate, Escape from Tarkov editions are up to 25% off - a great opportunity to prepare for the new season or gift a copy to a friend to start raiding together! https://store.steampowered.com/app/3932890/Escape_from_Tarkov/ https://store.steampowered.com/bundle/74190/Escape_from_Tarkov_The_Unheard_Steam_Edition/ PvE Upgrade is",
+          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144158545",
+          "source": "Steam 뉴스"
+        }
+      ]
+    },
+    {
+      "type": "community",
+      "title": "Reddit (오늘 수집 실패)",
+      "items": [
+        {
+          "title": "Reddit에서 오늘 글을 가져오지 못했습니다 (Reddit이 비로그인 접근을 막음 HTTP 404)",
+          "summary": "오늘 안에 자동으로 다시 시도합니다. 성공하면 이 자리에 오늘 글이 표시됩니다."
+        }
+      ]
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "타르코프보다 어려울 리가 없잖아 [마르코프 1일차] (치지직 제작 지원)",
+          "url": "https://www.youtube.com/watch?v=45RRwHaoQ-U",
+          "source": "YouTube 유우양",
+          "isNew": true
+        },
+        {
+          "title": "Holding Off an ENTIRE SCAV ARMY in a Tiny Room! - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=xy4uzAZmNjc",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
+    }
+  ],
+  "degraded": [
+    "reddit"
+  ]
+}
