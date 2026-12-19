@@ -1,6 +1,6 @@
 {
   "date": "2026-12-19",
-  "generatedAt": "2026-12-19T17:41:01.432+09:00",
+  "generatedAt": "2026-12-19T23:34:01.472+09:00",
   "headline": "Escape from Tarkov & Broken Arrow bundle!",
   "sections": [
     {
@@ -49,20 +49,8 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "타르코프보다 어려울 리가 없잖아 [마르코프 1일차] (치지직 제작 지원)",
-          "url": "https://www.youtube.com/watch?v=45RRwHaoQ-U",
-          "source": "YouTube 유우양",
-          "isNew": true
-        },
-        {
           "title": "We Made TARKOV's HARDEST Event Even HARDER..",
           "url": "https://www.youtube.com/watch?v=wZO_8wr7hpE",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
-        },
-        {
-          "title": "Holding Off an ENTIRE SCAV ARMY in a Tiny Room! - Escape From Tarkov",
-          "url": "https://www.youtube.com/watch?v=xy4uzAZmNjc",
           "source": "YouTube LVNDMARK",
           "isNew": true
         }
