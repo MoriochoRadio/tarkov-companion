@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "generatedAt": "2026-12-20T01:04:01.644+09:00",
+  "generatedAt": "2026-12-20T16:03:23.680+09:00",
   "headline": "오늘의 소식 — Reddit 수집 실패",
   "sections": [
     {
@@ -45,6 +45,7 @@
     }
   ],
   "degraded": [
-    "reddit"
+    "reddit",
+    "youtube"
   ]
 }
