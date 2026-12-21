@@ -1,6 +1,6 @@
 {
   "date": "2026-12-21",
-  "generatedAt": "2026-12-21T14:36:01.398+09:00",
+  "generatedAt": "2026-12-21T16:51:25.069+09:00",
   "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
@@ -32,8 +32,7 @@
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 ON THE 26TH",
           "url": "https://www.youtube.com/watch?v=zPP9PIAo16I",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
+          "source": "YouTube LVNDMARK"
         }
       ]
     }
