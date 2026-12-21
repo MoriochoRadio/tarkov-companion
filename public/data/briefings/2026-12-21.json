@@ -1,20 +1,8 @@
 {
   "date": "2026-12-21",
-  "generatedAt": "2026-12-21T18:46:01.062+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-21T22:13:00.870+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
-    {
-      "type": "news",
-      "title": "Steam 공식 소식",
-      "items": [
-        {
-          "title": "Escape from Tarkov & Broken Arrow bundle!",
-          "summary": "We’re continuing our series of bundles featuring games where cold calculation and adaptability are the keys to victory. Next up is the Escape from Tarkov & Broken Arrow bundle. If you want to switch from boots-on-the-ground operator action to the perspective of a field commander, this is a great reason to jump in! https://store.steampowered.com/bundle/108582/Escape_from_Tarkov_Broken_Arrow/ The bu",
-          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144158780",
-          "source": "Steam 뉴스"
-        }
-      ]
-    },
     {
       "type": "community",
       "title": "Reddit (오늘 수집 실패)",
@@ -29,6 +17,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "Becoming the FACTORY BULLIES - Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=kTXT0ctm7uo",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 ON THE 26TH",
           "url": "https://www.youtube.com/watch?v=zPP9PIAo16I",
