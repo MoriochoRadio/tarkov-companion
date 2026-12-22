@@ -1,6 +1,6 @@
 {
   "date": "2026-12-22",
-  "generatedAt": "2026-12-22T05:29:01.496+09:00",
+  "generatedAt": "2026-12-22T16:58:24.030+09:00",
   "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
@@ -20,14 +20,12 @@
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 ON THE 26TH",
           "url": "https://www.youtube.com/watch?v=_zZhXLOgH70",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
+          "source": "YouTube LVNDMARK"
         },
         {
           "title": "Going After KABAN with a Lapua and 5-7 - Escape from Tarkov",
           "url": "https://www.youtube.com/watch?v=2fZ-8dFJjaU",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
+          "source": "YouTube LVNDMARK"
         }
       ]
     }
