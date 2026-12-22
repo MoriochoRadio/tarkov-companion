@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T01:07:00.602+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
+  "sections": [
+    {
+      "type": "community",
+      "title": "Reddit (오늘 수집 실패)",
+      "items": [
+        {
+          "title": "Reddit에서 오늘 글을 가져오지 못했습니다 (Reddit이 비로그인 접근을 막음 HTTP 404)",
+          "summary": "오늘 안에 자동으로 다시 시도합니다. 성공하면 이 자리에 오늘 글이 표시됩니다."
+        }
+      ]
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "미리 정리하는 타르코프 시즌2 | 특성 퍽 픽률, 국룰 조합은? | 운타 콘텐츠는 시즌 서버 먼저 | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=wQgI148nMjQ",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
+        {
+          "title": "Is This a Good Idea on Labs? - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=qeXD5CDf1ig",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
+    }
+  ],
+  "degraded": [
+    "reddit"
+  ]
+}
