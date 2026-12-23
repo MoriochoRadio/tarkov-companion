@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "generatedAt": "2026-12-23T15:02:22.710+09:00",
+  "generatedAt": "2026-12-23T18:12:01.315+09:00",
   "headline": "오늘의 소식 — 신규 영상 3건 · Reddit 수집 실패",
   "sections": [
     {
@@ -20,17 +20,20 @@
         {
           "title": "미리 정리하는 타르코프 시즌2 | 특성 퍽 픽률, 국룰 조합은? | 운타 콘텐츠는 시즌 서버 먼저 | Escape from Tarkov",
           "url": "https://www.youtube.com/watch?v=wQgI148nMjQ",
-          "source": "YouTube 노잼망겜"
+          "source": "YouTube 노잼망겜",
+          "isNew": true
         },
         {
-          "title": "ESCAPE FROM TARKOV - SEASON 2 ON THE 26TH",
-          "url": "https://www.youtube.com/watch?v=r6fAI51JKOc",
-          "source": "YouTube LVNDMARK"
+          "title": "Destroying a 4-MAN SQUAD with an RPG - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=IA7-qVDNfRU",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
         },
         {
           "title": "Is This a Good Idea on Labs? - Escape From Tarkov",
           "url": "https://www.youtube.com/watch?v=qeXD5CDf1ig",
-          "source": "YouTube LVNDMARK"
+          "source": "YouTube LVNDMARK",
+          "isNew": true
         }
       ]
     }
