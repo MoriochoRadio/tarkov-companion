@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A Korean-language companion web app for Escape From Tarkov players.
-Real-time flea market prices and value-for-money analysis, plus a **daily briefing published automatically every morning at 9 AM**.
+Flea market prices, value-for-money analysis, quests and maps, plus a **daily briefing published automatically every morning at 9 AM**.
 
 **▶ Site: https://moriochoradio.github.io/tarkov-companion/**
 

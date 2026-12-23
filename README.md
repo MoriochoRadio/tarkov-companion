@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Escape From Tarkov 플레이어를 위한 한국어 컴패니언 웹.
-실시간 플리마켓 시세·가성비 분석에, **매일 아침 9시 자동 발행되는 일일 브리핑**을 더했습니다.
+플리마켓 시세·가성비 분석과 퀘스트·지도에, **매일 아침 9시 자동 발행되는 일일 브리핑**을 더했습니다.
 
 **▶ 사이트: https://moriochoradio.github.io/tarkov-companion/**
 
