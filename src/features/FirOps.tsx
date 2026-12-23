@@ -186,9 +186,9 @@ function QuestSource({
             return (
               <li key={q.id} className={`fir-q-row${isDone ? ' done' : ''}`}>
                 <div className="fir-q-head">
-                  <span className="dim num fir-src-lv">
-                    {q.minPlayerLevel > 0 ? `Lv${q.minPlayerLevel}` : 'Lv—'}
-                  </span>
+                  {q.minPlayerLevel > 0 && (
+                    <span className="dim num fir-src-lv">Lv {q.minPlayerLevel}</span>
+                  )}
                   <span className="fir-q-name">
                     {q.displayName}
                     {q.kappaRequired && <span className="badge-kappa">κ</span>}
@@ -464,7 +464,7 @@ export function FirOps() {
 
   if (state.status === 'loading') {
     return (
-      <TableSkeleton rows={10} label="퀘스트·은신처 데이터 불러오는 중… (최초 1회, 약 7초)" />
+      <TableSkeleton rows={10} label="퀘스트·은신처 데이터 불러오는 중…" />
     )
   }
   if (state.status === 'error') {
@@ -478,11 +478,9 @@ export function FirOps() {
   return (
     <div>
       <p className="hint">
-        좌측에서 퀘스트를 <strong>클리어함</strong> / 스테이션을{' '}
-        <strong>건축 완료</strong>로 누르면 그 <span className="badge-fir">FIR</span>{' '}
-        수요가 우측 정크박스에서 바로 빠집니다. 우측 수량은 클릭이 아니라{' '}
-        <strong>− 보유 +</strong> 스테퍼로 직접 조절(준비물 탭과 같은 저장소) — 수량을
-        바꿔도 타일 위치는 고정됩니다. 부분 건축은 “트래커·조직도” 보조 보기에서 레벨별로.
+        퀘스트를 <strong>클리어함</strong>, 스테이션을 <strong>건축 완료</strong>로 누르면
+        필요한 <span className="badge-fir">FIR</span> 수량이 줄어듭니다. 모은 개수는 − +로
+        적습니다.
       </p>
       <div className="fir-page">
         <section className="fir-left">
@@ -497,7 +495,7 @@ export function FirOps() {
               className={side === 'hideout' ? 'active' : ''}
               onClick={() => setSide('hideout')}
             >
-              하이드아웃
+              은신처
             </button>
           </nav>
           {side === 'quest' ? (

@@ -1,7 +1,7 @@
 // 추천 빌드 — 정적 시드(public/data/builds.json, scripts/validate-builds.mjs로
 // 장착 검증됨)에 tarkov.dev 실시간 시세·스탯을 입혀서 카드로 보여준다.
 // 아이템 정보는 다른 탭과 공유하는 items 데이터셋 캐시에서 뽑아 쓴다(추가 요청 없음).
-import { loadItems, loadTraders, trEn, trKo } from './jsonApi'
+import { loadItems, loadTraders, trEn, trKo, onDataReset } from './jsonApi'
 import { biName } from './quests'
 
 export type BuildCategory = 'ar' | 'smg' | 'dmr' | 'shotgun' | 'sniper'
@@ -185,6 +185,9 @@ export interface BuildItemInfo {
 }
 
 let itemsCache: Promise<Map<string, BuildItemInfo>> | null = null
+onDataReset(() => {
+  itemsCache = null
+})
 
 // 빌드에 등장하는 전체 아이템(무기+부품)을 items 데이터셋에서 뽑아 한/영 병기로 만든다.
 // GraphQL의 item.category는 "가장 구체적인 분류" 하나였는데, JSON API는 상위 분류까지

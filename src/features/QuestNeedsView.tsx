@@ -109,7 +109,7 @@ export function QuestNeedsView() {
   }, [view, groups, gridTrader])
 
   if (state.status === 'loading') {
-    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중… (최초 1회, 약 7초)" />
+    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중…" />
   }
   if (state.status === 'error') {
     return <ErrorState message={state.message} onRetry={state.reload} />
@@ -150,13 +150,13 @@ export function QuestNeedsView() {
           type="number"
           min="1"
           max="79"
-          placeholder="내 레벨"
+          placeholder="내 레벨" aria-label="내 레벨"
           value={level}
           onChange={(e) => setLevel(e.target.value)}
         />
         {view === 'grid' && (
-          <select value={gridTrader} onChange={(e) => setGridTrader(e.target.value)}>
-            <option value="">계정 전체 (모든 트레이더)</option>
+          <select aria-label="상인" value={gridTrader} onChange={(e) => setGridTrader(e.target.value)}>
+            <option value="">계정 전체 (모든 상인)</option>
             {groups.map((g) => (
               <option key={g.trader.id} value={g.trader.id}>
                 {g.trader.name}
@@ -184,10 +184,8 @@ export function QuestNeedsView() {
       {view === 'grid' && (
         <>
           <p className="hint">
-            필요 아이템 {liveItems.length}종을 한 화면에 — 타일 클릭으로 상태 순환:
-            미확보 → <span className="qtile-legend stash">모아둠(빗금)</span> →
-            완료(아래 접힘으로 사라짐) → 해제 · 같은 아이템은 퀘스트끼리 합산,
-            타일에 올리면 어떤 퀘스트 몇 개인지 표시 · 상태는 이 브라우저에 저장
+            필요한 아이템 {liveItems.length}종. 누를 때마다 미확보 →{' '}
+            <span className="qtile-legend stash">모아둠</span> → 완료 순으로 바뀝니다.
           </p>
           <div className="qgrid">
             {liveItems.slice(0, gridVisible).map((g) => (
@@ -199,7 +197,7 @@ export function QuestNeedsView() {
           )}
           {doneItems.length > 0 && (
             <details className="prep-done">
-              <summary>✓ 완료 표시 ({doneItems.length}종) — 클릭하면 해제 가능</summary>
+              <summary>✓ 완료 표시 ({doneItems.length}종)</summary>
               <div className="qgrid">
                 {doneItems.map((g) => (
                   <QTile key={g.item.id} g={g} mark={marks[g.item.id]} onCycle={() => cycle(g.item.id)} />
@@ -212,9 +210,8 @@ export function QuestNeedsView() {
       {view === 'quests' && (
         <>
       <p className="hint">
-        트레이더를 누르면 퀘스트별 제출 아이템 · <span className="badge-fir">FIR</span> =
-        레이드에서 직접 획득(체크 표시)한 것만 인정 · ☆로 진행 중 표시 — 통합
-        체크리스트와 연동
+        상인을 누르면 퀘스트별로 낼 아이템이 나옵니다. <span className="badge-fir">FIR</span>은
+        레이드에서 직접 얻은 것만 인정됩니다.
       </p>
       {groups.length === 0 && <p className="hint">조건에 맞는 퀘스트가 없습니다.</p>}
       {groups.map((g) => {

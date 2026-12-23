@@ -1,6 +1,8 @@
 // tarkov.dev tasks 데이터셋 → 퀘스트 모델. 이름은 로케일 사전 ko/en 두 벌로 병기한다
 // ("한국어명 (English)"). 참조가 전부 id라 items(아이템·열쇠)·traders·maps 데이터셋과
 // 조인하며, 네 데이터셋 모두 다른 탭과 공유하는 캐시라 탭을 옮겨도 재요청은 없다
+import { makeSearchKey } from '../lib/searchText'
+import type { QuestCondition } from '../lib/questGate'
 import {
   loadDataset,
   loadItems,
@@ -9,6 +11,7 @@ import {
   trKo,
   type Dataset,
   type RawItemsData,
+  onDataReset,
 } from './jsonApi'
 
 export interface QuestItemRef {
@@ -65,7 +68,7 @@ export interface Quest {
   nameKo: string
   nameEn: string
   displayName: string // "한국어명 (English)" — 병합 시 1회 계산
-  searchKey: string // 소문자 ko+en — 검색 필터용 사전 계산
+  searchKey: string // 검색용 이름 묶음 (lib/searchText.ts)
   trader: { id: string; name: string; imageLink: string | null }
   map: { id: string; name: string; normalizedName: string; wiki: string | null } | null
   minPlayerLevel: number
@@ -73,6 +76,9 @@ export interface Quest {
   kappaRequired: boolean
   wikiLink: string | null
   requires: string[] // 선행 퀘스트 id
+  startable: string[] // requires 중 '받아 두기만' 하면 되는 것 (완료까지는 필요 없음)
+  branchOf: string[] // 이 퀘스트들을 '실패'해야 열림 — 선행으로 세지 않는다
+  conditions: QuestCondition[] // 선행 말고 상인 쪽 조건 (로열티 레벨 등)
   unlocks: string[] // 후행 퀘스트 id (requires의 역방향, 클라이언트 계산)
   objectives: QuestObjective[]
   rewards: QuestReward
@@ -113,7 +119,11 @@ interface RawTask {
   experience: number | null
   kappaRequired: boolean | null
   wikiLink: string | null
-  taskRequirements: { task: string | null }[]
+  taskRequirements: { task: string | null; status?: string[] | null }[]
+  traderRequirements?:
+    | { trader: string; requirementType: string; compareMethod: string; value: number }[]
+    | null
+  otherRequirements?: { type: string }[] | null
   objectives: RawObjective[]
   finishRewards: {
     items: { item: string; count: number }[]
@@ -140,6 +150,10 @@ interface Datasets {
   traders: Awaited<ReturnType<typeof loadTraders>>
   maps: Dataset<RawMapsData>
 }
+
+// 선행 퀘스트를 '실패'했을 때만 열리는 갈림길 조건인가
+const isFailOnly = (status: string[] | null | undefined): boolean =>
+  status?.length === 1 && status[0] === 'failed'
 
 function buildQuests(d: Datasets): Quest[] {
   const { tasks, items, traders, maps } = d
@@ -176,7 +190,7 @@ function buildQuests(d: Datasets): Quest[] {
       nameKo,
       nameEn,
       displayName: biName(nameKo, nameEn),
-      searchKey: `${nameKo} ${nameEn}`.toLowerCase(),
+      searchKey: makeSearchKey(nameKo, nameEn),
       trader: {
         id: t.trader,
         name: trKo(traders, trader?.name),
@@ -195,8 +209,32 @@ function buildQuests(d: Datasets): Quest[] {
       kappaRequired: t.kappaRequired ?? false,
       wikiLink: t.wikiLink,
       requires: t.taskRequirements
+        .filter((r) => !isFailOnly(r.status))
         .map((r) => r.task)
         .filter((id): id is string => Boolean(id)),
+      startable: t.taskRequirements
+        .filter((r) => r.status?.includes('active'))
+        .map((r) => r.task)
+        .filter((id): id is string => Boolean(id)),
+      branchOf: t.taskRequirements
+        .filter((r) => isFailOnly(r.status))
+        .map((r) => r.task)
+        .filter((id): id is string => Boolean(id)),
+      conditions: [
+        ...(t.traderRequirements ?? []).map(
+          (r): QuestCondition => ({
+            kind: r.requirementType === 'level' ? 'loyalty' : 'reputation',
+            trader: trKo(traders, traders.data[r.trader]?.name),
+            compare: r.compareMethod,
+            value: r.value,
+          }),
+        ),
+        // 상인마다 있는 게임 내부 진행 값(globalVariable)·대화 조건. tarkov.dev에
+        // 그 값의 뜻은 없어서, 조건이 더 있다는 사실만 알린다
+        ...((t.otherRequirements ?? []).length > 0
+          ? [{ kind: 'progress' as const, trader: trKo(traders, trader?.name) }]
+          : []),
+      ],
       unlocks: [],
       objectives: t.objectives.map((o) => ({
         id: o.id,
@@ -316,11 +354,13 @@ function dedupeTasks(quests: Quest[]): Quest[] {
   }
   // requires를 대표 id로 재매핑 + 자기참조·중복 제거
   for (const q of reps) {
-    q.requires = [
-      ...new Set(
-        q.requires.map((id) => repOf.get(id) ?? id).filter((id) => id !== q.id),
-      ),
-    ]
+    for (const field of ['requires', 'startable', 'branchOf'] as const) {
+      q[field] = [
+        ...new Set(
+          q[field].map((id) => repOf.get(id) ?? id).filter((id) => id !== q.id),
+        ),
+      ]
+    }
   }
   // 후행 = requires 역방향 (대표 집합 기준 재계산)
   const byId = new Map(reps.map((q) => [q.id, q]))
@@ -332,6 +372,9 @@ function dedupeTasks(quests: Quest[]): Quest[] {
 }
 
 let questsCache: Promise<Quest[]> | null = null
+onDataReset(() => {
+  questsCache = null
+})
 
 export function fetchQuests(): Promise<Quest[]> {
   questsCache ??= Promise.all([

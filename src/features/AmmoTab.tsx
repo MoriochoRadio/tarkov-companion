@@ -1,7 +1,10 @@
-import { useMemo, useState } from 'react'
-import { fetchAmmo, type AmmoInfo } from '../api/tarkov'
+import { useEffect, useMemo, useState } from 'react'
+import { fetchAmmo, fetchGuns, type AmmoInfo } from '../api/tarkov'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { useSticky } from '../hooks/useSticky'
 import { formatRub } from '../lib/format'
+import { makeSearchKey, matchesTokens, matchRank, parseQuery } from '../lib/searchText'
+import { PriceStamp } from './DataNotice'
 import { ItemCell } from './ItemRow'
 import { ErrorState, TableSkeleton } from './Skeleton'
 
@@ -29,6 +32,15 @@ const CALIBER_NAMES: Record<string, string> = {
   Caliber12g: '12게이지',
   Caliber20g: '20게이지',
   Caliber23x75: '23x75',
+  Caliber127x33: '.50 AE',
+  Caliber127x99: '.50 BMG',
+  Caliber93x64: '9.3x64',
+  Caliber58x42: '5.8x42',
+  Caliber784x49: '.308 ME',
+  Caliber40x46: '40x46 유탄',
+  Caliber40mmRU: '40mm VOG 유탄',
+  Caliber26x75: '26x75 신호탄',
+  Caliber20x1mm: '20x1mm (장난감 총)',
 }
 
 function caliberLabel(caliber: string | null): string {
@@ -36,10 +48,46 @@ function caliberLabel(caliber: string | null): string {
   return CALIBER_NAMES[caliber] ?? caliber.replace(/^Caliber/, '')
 }
 
+// 플리와 상인 중 싼 값. 둘 다 없으면 null (제작이나 레이드에서만)
+function cheapest(ammo: AmmoInfo): number | null {
+  const prices = [ammo.item.avg24hPrice ?? 0, ammo.offers[0]?.price ?? 0].filter((v) => v > 0)
+  return prices.length ? Math.min(...prices) : null
+}
+
+// 어디서 사나 — 플리 시세만 쓰면 플리 금지 탄이 전부 "—"가 되어
+// 상인이 파는데도 못 구하는 탄처럼 보인다
+function SourceCell({ ammo }: { ammo: AmmoInfo }) {
+  const flea = ammo.item.avg24hPrice ?? 0
+  const offer = ammo.offers[0]
+  if (flea <= 0 && !offer) return <span className="dim">판매 없음</span>
+  return (
+    <span className="ammo-source">
+      {flea > 0 && (
+        <span>
+          {formatRub(flea)} <span className="dim">플리</span>
+        </span>
+      )}
+      {offer && (
+        <span>
+          {formatRub(offer.price)}{' '}
+          <span className="dim">
+            {offer.trader} LL{offer.level}
+            {offer.questLocked && ' · 퀘스트 해금'}
+          </span>
+        </span>
+      )}
+    </span>
+  )
+}
+
+// 첫 화면은 조금만 — 200줄을 한 번에 그리면 느린 기기에서 오래 멈춘다
+const FIRST_PAINT_ROWS = 24
+
 type SortKey = 'damage' | 'penetrationPower' | 'armorDamage' | 'price'
 
 function sortValue(ammo: AmmoInfo, key: SortKey): number {
-  if (key === 'price') return ammo.item.avg24hPrice ?? 0
+  if (key === 'price') return cheapest(ammo) ?? 0
+  if (key === 'damage') return totalDamage(ammo)
   return ammo[key]
 }
 
@@ -76,25 +124,68 @@ function ArmorCells({ pen }: { pen: number }) {
 }
 
 export function AmmoTab() {
-  const state = useAsyncData(fetchAmmo)
-  const [caliber, setCaliber] = useState('')
-  const [sortKey, setSortKey] = useState<SortKey>('penetrationPower')
+  const state = useAsyncData(() => Promise.all([fetchAmmo(), fetchGuns()]))
+  const [caliber, setCaliber] = useSticky<string>('ammo-caliber', '')
+  const [query, setQuery] = useSticky<string>('ammo-query', '')
+  const [sortKey, setSortKey] = useSticky<SortKey>('ammo-sort', 'penetrationPower')
+  const [ascending, setAscending] = useSticky<boolean>('ammo-asc', false)
+  const [visible, setVisible] = useState(FIRST_PAINT_ROWS)
+
+  useEffect(() => {
+    if (state.status !== 'ready') return
+    const t = setTimeout(() => setVisible(Infinity), 80)
+    return () => clearTimeout(t)
+  }, [state.status])
+
+  const ammoList = state.status === 'ready' ? state.data[0] : null
+  const guns = state.status === 'ready' ? state.data[1] : null
 
   const calibers = useMemo(() => {
-    if (state.status !== 'ready') return []
-    const unique = [...new Set(state.data.map((a) => a.caliber ?? ''))]
+    if (!ammoList) return []
+    const unique = [...new Set(ammoList.map((a) => a.caliber ?? ''))]
     return unique
       .map((c) => ({ value: c, label: caliberLabel(c || null) }))
       .sort((a, b) => a.label.localeCompare(b.label, 'ko'))
-  }, [state])
+  }, [ammoList])
 
-  const rows = useMemo(() => {
-    if (state.status !== 'ready') return []
-    const filtered = caliber
-      ? state.data.filter((a) => (a.caliber ?? '') === caliber)
-      : state.data
-    return [...filtered].sort((a, b) => sortValue(b, sortKey) - sortValue(a, sortKey))
-  }, [state, caliber, sortKey])
+  // 검색: 총 이름이 정확히 맞으면 그 총의 구경 → 탄 이름 → 총 이름 일부 순으로 해석
+  const { rows, gunNote } = useMemo(() => {
+    if (!ammoList || !guns) return { rows: [], gunNote: null }
+    const tokens = parseQuery(query)
+    let list = caliber ? ammoList.filter((a) => (a.caliber ?? '') === caliber) : ammoList
+    let gunNote: string | null = null
+    if (tokens.length > 0) {
+      const gunHits = guns.filter((g) => matchesTokens(g.searchKey, tokens))
+      const exact = gunHits.filter((g) => matchRank(g.searchKey, tokens) === 0)
+      const ammoHits = list.filter(
+        (a) =>
+          matchesTokens(a.searchKey, tokens) ||
+          matchesTokens(makeSearchKey(caliberLabel(a.caliber)), tokens),
+      )
+      const use = exact.length > 0 ? exact : ammoHits.length > 0 ? [] : gunHits
+      if (use.length > 0) {
+        const set = new Set(use.map((g) => g.caliber))
+        list = list.filter((a) => a.caliber != null && set.has(a.caliber))
+        const names = [...new Set(use.map((g) => g.name))]
+        gunNote = `${names.slice(0, 4).join(', ')}${
+          names.length > 4 ? ` 외 ${names.length - 4}종` : ''
+        } → ${[...set].map((c) => caliberLabel(c)).join(', ')}`
+      } else {
+        list = ammoHits
+      }
+    }
+    const dir = ascending ? -1 : 1
+    const sorted = [...list].sort((a, b) => {
+      // 값을 모르는 탄(판매 없음)은 어느 방향이든 맨 뒤
+      if (sortKey === 'price') {
+        const pa = cheapest(a)
+        const pb = cheapest(b)
+        if (pa == null || pb == null) return Number(pa == null) - Number(pb == null)
+      }
+      return (sortValue(b, sortKey) - sortValue(a, sortKey)) * dir
+    })
+    return { rows: sorted, gunNote }
+  }, [ammoList, guns, caliber, query, sortKey, ascending])
 
   if (state.status === 'loading') {
     return <TableSkeleton rows={8} label="탄약 데이터 불러오는 중…" />
@@ -103,42 +194,103 @@ export function AmmoTab() {
     return <ErrorState message={state.message} onRetry={state.reload} />
   }
 
+  const sortBy = (key: SortKey) => {
+    if (sortKey === key) setAscending(!ascending)
+    else {
+      setSortKey(key)
+      setAscending(key === 'price') // 값은 싼 것부터, 성능은 높은 것부터
+    }
+  }
   const sortableHeader = (key: SortKey, label: string) => (
     <th
       className="num sortable"
-      onClick={() => setSortKey(key)}
-      title="클릭하면 이 열 기준으로 정렬"
+      aria-sort={sortKey === key ? (ascending ? 'ascending' : 'descending') : undefined}
     >
-      {label}
-      {sortKey === key ? ' ▾' : ''}
+      <button onClick={() => sortBy(key)}>
+        {label}
+        <span aria-hidden>{sortKey === key ? (ascending ? ' ▴' : ' ▾') : ''}</span>
+      </button>
     </th>
   )
 
   return (
     <div>
       <div className="toolbar">
-        <select value={caliber} onChange={(e) => setCaliber(e.target.value)}>
-          <option value="">전체 구경 ({state.data.length}종)</option>
+        <input
+          className="search-input"
+          type="search"
+          placeholder="총 또는 탄 이름 (예: M4A1, M855A1)"
+          aria-label="총 또는 탄 이름 검색"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          aria-label="구경"
+          value={caliber}
+          onChange={(e) => setCaliber(e.target.value)}
+        >
+          <option value="">전체 구경</option>
           {calibers.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
             </option>
           ))}
         </select>
-        <span className="hint">열 제목을 클릭하면 정렬 기준이 바뀜</span>
+        {/* 폰에서는 표 제목 줄이 없어 정렬을 여기서 고른다 */}
+        <select
+          className="card-only"
+          aria-label="정렬"
+          value={`${sortKey}:${ascending ? 'asc' : 'desc'}`}
+          onChange={(e) => {
+            const [k, dir] = e.target.value.split(':')
+            setSortKey(k as SortKey)
+            setAscending(dir === 'asc')
+          }}
+        >
+          <option value="penetrationPower:desc">관통 높은순</option>
+          <option value="damage:desc">데미지 높은순</option>
+          <option value="armorDamage:desc">방어구 손상 높은순</option>
+          <option value="price:asc">싼 순</option>
+          <option value="price:desc">비싼 순</option>
+          <option value="penetrationPower:asc" hidden>
+            관통 낮은순
+          </option>
+          <option value="damage:asc" hidden>
+            데미지 낮은순
+          </option>
+          <option value="armorDamage:asc" hidden>
+            방어구 손상 낮은순
+          </option>
+        </select>
       </div>
+      {gunNote && <p className="ammo-gun-note">{gunNote}</p>}
       <p className="hint">
+        <span role="status">{rows.length}종</span> · <PriceStamp />
+        <br />
         <span className="ammo-legend">
-          C2~C6 = 방어구 클래스별 관통 효율{' '}
+          C2~C6 = 방어구 등급별 관통{' '}
           <span className="ammo-r ammo-r6">6</span>확실{' '}
           <span className="ammo-r ammo-r4">4</span>양호{' '}
           <span className="ammo-r ammo-r2">2</span>불안정{' '}
           <span className="ammo-r ammo-r0">0</span>튕김
         </span>{' '}
-        — 근사 등급, 실전은 내구도·각도에 따라 달라짐 · 산탄은 펠릿 수를 곱한 총
-        데미지 · ‘—’는 플리 거래 불가(상인/제작 전용)
+        (관통력으로 어림한 등급)
       </p>
-      <table className="data-table card-table">
+      {rows.length === 0 && (
+        <p className="status empty">
+          맞는 탄약이 없습니다.{' '}
+          <button
+            className="quest-link"
+            onClick={() => {
+              setQuery('')
+              setCaliber('')
+            }}
+          >
+            조건 지우기
+          </button>
+        </p>
+      )}
+      <table className="data-table card-table ammo-table">
         <thead>
           <tr>
             <th>탄약</th>
@@ -147,11 +299,11 @@ export function AmmoTab() {
             {sortableHeader('penetrationPower', '관통')}
             <th>방어구 효율 C2~C6</th>
             {sortableHeader('armorDamage', '방어구 손상')}
-            {sortableHeader('price', '플리 평균가')}
+            {sortableHeader('price', '구하는 곳')}
           </tr>
         </thead>
         <tbody>
-          {rows.map((ammo) => (
+          {rows.slice(0, visible).map((ammo) => (
             <tr key={ammo.item.id}>
               <td>
                 <ItemCell
@@ -188,7 +340,9 @@ export function AmmoTab() {
                 <ArmorCells pen={ammo.penetrationPower} />
               </td>
               <td className="num" data-label="방어구 손상">{ammo.armorDamage}</td>
-              <td className="num" data-label="플리 평균가">{formatRub(ammo.item.avg24hPrice)}</td>
+              <td className="num" data-label="구하는 곳">
+                <SourceCell ammo={ammo} />
+              </td>
             </tr>
           ))}
         </tbody>

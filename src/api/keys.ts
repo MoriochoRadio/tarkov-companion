@@ -1,7 +1,8 @@
 // 열쇠 가성비 분석용 — 열쇠 전종(약 300개)의 사용 횟수·퀘스트 연관.
 // GraphQL의 usedInTasks가 JSON API엔 없어 퀘스트 데이터셋에서 역인덱스를 만든다
 // (목표별 requiredKeys + 퀘스트별 neededKeys 양쪽 — 둘 다 열쇠 id 목록)
-import { loadDataset, loadItems, trKo, type Dataset } from './jsonApi'
+import { makeSearchKey } from '../lib/searchText'
+import { loadDataset, loadItems, trEn, trKo, type Dataset, onDataReset } from './jsonApi'
 
 export interface KeyInfo {
   id: string
@@ -48,6 +49,9 @@ function buildKeyQuestIndex(d: Dataset<RawTasksForKeys>): Map<string, string[]> 
 }
 
 let cache: Promise<KeyInfo[]> | null = null
+onDataReset(() => {
+  cache = null
+})
 
 export function fetchKeys(): Promise<KeyInfo[]> {
   cache ??= Promise.all([loadItems(), loadDataset<RawTasksForKeys>('tasks')])
@@ -66,7 +70,7 @@ export function fetchKeys(): Promise<KeyInfo[]> {
             fleaPrice: k.avg24hPrice,
             uses: k.properties?.uses ?? null,
             questNames: questsByKey.get(k.id) ?? [],
-            searchKey: `${name} ${shortName}`.toLowerCase(),
+            searchKey: makeSearchKey(name, trEn(items, k.name), shortName),
           }
         })
     })

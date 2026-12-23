@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useEscapeKey } from '../hooks/useEscapeKey'
+import { useFocusTrap } from '../hooks/useFocusTrap'
+import {
+  GAME_MODE,
+  GAME_MODE_LABEL,
+  GAME_MODES,
+  PROGRESS_KEYS,
+  scopedKey,
+  SHARED_KEYS,
+} from '../lib/gameMode'
 
 // 내 데이터 백업/복원 — 즐겨찾기·진행 중 퀘스트·체크리스트·은신처·알림이
 // 전부 localStorage라 브라우저를 바꾸거나 캐시를 지우면 사라진다.
@@ -10,25 +19,20 @@ import { useEscapeKey } from '../hooks/useEscapeKey'
 
 const LAST_EXPORT_KEY = 'tc:last-export' // 백업 파일에는 포함하지 않는 메타
 
-// 백업/복원/초기화 대상 — localStorage에 저장되는 "사용자 진행 데이터"만.
-// 새 키를 추가했다면 반드시 여기에도 등록할 것 (안 하면 기기 이전 시 조용히 유실).
+// 백업/복원/초기화 대상 — "사용자 진행 데이터"만. 목록은 lib/gameMode.ts에 있고
+// 모드(PvP·PvE·시즌)마다 따로 저장된 칸을 전부 포함한다. 새 키는 거기에 등록할 것
+// (안 하면 기기 이전 시 조용히 유실).
 // 제외 대상: tc:visited(히어로 1회 플래그)·tc:last-export(메타)·tc:seen-movers
-// (이미 본 급등락 해제 상태 — 진행 데이터 아님, 새 기기에선 새로 보는 게 자연스러움)
-const DATA_KEYS = [
-  'tc:fav-items',
-  'tc:active-quests',
-  'tc:done-quests',
-  'tc:prep-counts',
-  'tc:hideout-built',
-  'tc:my-level',
-  'tc:price-alerts',
-  'tc:quest-item-marks',
-  'tc:story-done',
-  'tc:planner-picks',
-  'tc:planner-hidden',
-  'tc:planner-done',
-  'tc:planner-extracts',
-] as const
+// (이미 본 급등락 — 진행 데이터 아님)·tc:mode(지금 보는 모드)
+const VIEW_KEYS = [...SHARED_KEYS, ...PROGRESS_KEYS]
+const DATA_KEYS: readonly string[] = [
+  ...SHARED_KEYS,
+  ...GAME_MODES.flatMap((m) => PROGRESS_KEYS.map((k) => scopedKey(m.key, k))),
+]
+
+// 화면에 보여 줄 때는 지금 모드의 칸을 센다
+const viewKey = (k: string): string =>
+  (PROGRESS_KEYS as readonly string[]).includes(k) ? scopedKey(GAME_MODE, k) : k
 
 const KEY_LABELS: Record<string, string> = {
   'tc:fav-items': '즐겨찾기',
@@ -51,7 +55,7 @@ function countEntries(key: string): number {
   try {
     const raw = localStorage.getItem(key)
     if (raw == null) return 0
-    if (key === 'tc:my-level') return raw ? 1 : 0
+    if (key.endsWith('my-level')) return raw ? 1 : 0
     const parsed = JSON.parse(raw) as unknown
     if (Array.isArray(parsed)) return parsed.length
     if (parsed && typeof parsed === 'object') return Object.keys(parsed).length
@@ -125,6 +129,7 @@ export function DataManager() {
     if (open) dialogRef.current?.focus()
   }, [open])
   useEscapeKey(open, () => setOpen(false))
+  useFocusTrap(dialogRef, open)
 
   const importFile = async (file: File) => {
     try {
@@ -139,21 +144,21 @@ export function DataManager() {
       let n = 0
       for (const [k, v] of Object.entries(json.data)) {
         // 백업에 든 키만, 그리고 우리가 아는 키만 복원 (이물질 차단)
-        if ((DATA_KEYS as readonly string[]).includes(k) && typeof v === 'string') {
+        if (DATA_KEYS.includes(k) && typeof v === 'string') {
           localStorage.setItem(k, v)
           n++
         }
       }
-      setMessage(`${n}개 항목 복원 — 적용을 위해 새로고침합니다…`)
+      setMessage(`${n}개 항목을 되살렸습니다. 새로고침합니다…`)
       // 메모리에 든 스토어들을 전부 다시 읽는 가장 확실한 방법
       setTimeout(() => location.reload(), 900)
     } catch {
-      setMessage('파일을 읽을 수 없습니다 — 손상됐거나 형식이 다릅니다.')
+      setMessage('파일을 읽을 수 없습니다. 손상되었거나 형식이 다릅니다.')
     }
   }
 
   const reset = () => {
-    if (!window.confirm('즐겨찾기·체크리스트·은신처 등 저장된 데이터를 전부 지웁니다. 되돌릴 수 없습니다 — 계속할까요?')) {
+    if (!window.confirm('즐겨찾기, 퀘스트, 은신처 등 저장된 기록을 모든 모드(PvP·PvE·시즌)에서 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) {
       return
     }
     for (const k of DATA_KEYS) {
@@ -184,13 +189,13 @@ export function DataManager() {
           >
             <h3>내 데이터</h3>
             <p className="hint">
-              모든 진행도는 이 브라우저에 <strong>자동 저장</strong>됩니다 — 껐다
-              켜도 유지. 사라지는 경우는 브라우저 데이터 삭제·시크릿 모드·다른
-              기기뿐이니, 가끔 파일로 백업해 두면 안전합니다.
+              기록은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 기기를 바꾸면
+              사라지니 가끔 파일로 백업해 두세요. 아래는 <strong>{GAME_MODE_LABEL}</strong>{' '}
+              기록이고, 백업 파일에는 모든 모드가 들어갑니다.
             </p>
             <ul className="data-list dim">
-              {DATA_KEYS.map((k) => {
-                const n = countEntries(k)
+              {VIEW_KEYS.map((k) => {
+                const n = countEntries(viewKey(k))
                 return (
                   <li key={k}>
                     {n > 0 ? '✓' : '–'} {KEY_LABELS[k]}
@@ -201,10 +206,10 @@ export function DataManager() {
             </ul>
             <p className="hint data-status">
               {persisted === true &&
-                '✓ 브라우저 영구 보관 승인됨 — 저장 공간 자동 정리 대상에서 제외'}
+                '✓ 브라우저가 자동으로 지우지 않도록 설정됨'}
               {persisted === false &&
-                '⚠ 저장 공간이 부족하면 브라우저가 지울 수 있는 상태 — 백업 권장'}
-              {' · '}
+                '저장 공간이 부족하면 브라우저가 지울 수 있어 백업을 권합니다'}
+              {persisted !== null && ' · '}
               {lastExportLabel()}
             </p>
             <div className="data-actions">
@@ -216,6 +221,9 @@ export function DataManager() {
               </button>
               <button className="btn-ext data-danger" onClick={reset}>
                 전체 초기화
+              </button>
+              <button className="btn-ext" onClick={() => setOpen(false)}>
+                닫기
               </button>
             </div>
             <input
@@ -229,7 +237,7 @@ export function DataManager() {
                 e.target.value = ''
               }}
             />
-            {message && <p className="hint">{message}</p>}
+            {message && <p className="hint" role="status">{message}</p>}
           </div>
         </div>
       )}

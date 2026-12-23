@@ -1277,6 +1277,19 @@ select:focus-visible {
   }
 }
 
+.status.empty {
+  flex-wrap: wrap;
+}
+
+/* 비었거나 못 찾은 화면은 기다리는 중이 아니므로 돌아가는 표시를 뺀다 */
+.status.empty::before {
+  content: none;
+}
+
+.data-table:has(> tbody:empty) {
+  display: none;
+}
+
 .status.error {
   color: var(--down);
   border-color: var(--down);
@@ -1776,19 +1789,19 @@ select:focus-visible {
 }
 
 .quest-table th:nth-child(1) {
-  width: 56%;
+  width: 50%;
 }
 
 .quest-table th:nth-child(2) {
-  width: 17%;
+  width: 15%;
 }
 
 .quest-table th:nth-child(3) {
-  width: 17%;
+  width: 14%;
 }
 
 .quest-table th:nth-child(4) {
-  width: 10%;
+  width: 21%;
 }
 
 .quest-table td {
@@ -1798,14 +1811,6 @@ select:focus-visible {
 
 .quest-row {
   cursor: pointer;
-}
-
-/* 행 자체가 키보드로 포커스됨(role=button tabindex=0) — 포커스 표시 필수.
-   outline은 셀 경계에 묻히기 쉬워 inset 박스섀도로 행 전체를 또렷이 감싼다 */
-.quest-row:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--accent-bright);
-  border-radius: var(--radius-sm);
 }
 
 /* 퀘스트 행 이름 칸 — 이름은 말줄임, 작은 위키 링크는 오른쪽 끝에 항상 노출 */
@@ -1892,6 +1897,7 @@ select:focus-visible {
 
 /* 목록의 트레이더 초상화 — 작게, 둥글게 */
 .trader-cell {
+  vertical-align: middle;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -6699,5 +6705,866 @@ summary:focus-visible {
   .mapview {
     height: 52vh;
     min-height: 260px;
+  }
+}
+
+/* ============================================================
+   사용성 개편 (Phase 50) — 색·글꼴·카드 모양은 그대로 두고
+   새 부품과 터치·키보드 조작 크기만 더한다
+   ============================================================ */
+
+/* 한글은 낱말 중간에서 줄이 갈리면 읽기 어렵다 ("은신/처") */
+body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transform: translateY(-200%);
+  opacity: 0;
+}
+
+.skip-link:focus {
+  transform: none;
+  opacity: 1;
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+:where(button, a, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 첫 화면에 내용이 더 일찍 보이게 제목 둘레의 빈 자리만 줄임 (글자 크기는 그대로) */
+.app-header {
+  margin-bottom: var(--sp-4);
+}
+
+.tabs-wrap {
+  margin-bottom: var(--sp-3);
+}
+
+.masthead {
+  padding: var(--sp-3) 0 var(--sp-4);
+}
+
+/* --- 게임 모드 선택 --- */
+.app-header {
+  align-items: center;
+  padding-right: 168px; /* 절대 위치인 빠른 검색 버튼 자리 */
+}
+
+.mode-select select {
+  min-height: 38px;
+  padding: 6px var(--sp-2);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.mode-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.mode-notice p {
+  margin: 0;
+  flex: 1 1 320px;
+  color: var(--text-2);
+}
+
+.mode-notice strong {
+  color: var(--text);
+}
+
+.mode-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.data-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+/* --- 티커: 멈춤 버튼 (터치 기기엔 호버가 없다) --- */
+.ticker {
+  position: relative;
+}
+
+.ticker-pause {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 44px;
+  background: linear-gradient(to right, var(--bg-raised) 72%, transparent);
+  border: none;
+  color: var(--text-2);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.ticker-pause:hover {
+  color: var(--accent);
+}
+
+/* 멈춤 버튼이 놓이는 왼쪽은 흐리지 않는다 */
+.ticker {
+  mask-image: linear-gradient(to right, #000 96%, transparent);
+}
+
+.ticker.paused .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker.paused {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ticker.paused .ticker-pause {
+  position: sticky;
+  float: left;
+  height: 42px;
+  margin-right: -44px;
+}
+
+.ticker-track {
+  padding-left: 48px;
+}
+
+/* --- 목록 상태 줄 --- */
+.list-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--sp-3);
+}
+
+.price-stamp {
+  white-space: nowrap;
+}
+
+/* 폰에서만 (표 제목 줄이 사라지는 폭) */
+.card-only {
+  display: none;
+}
+
+/* --- 표 제목 정렬 버튼 --- */
+.data-table th.sortable {
+  padding: 0;
+}
+
+.data-table th.sortable button {
+  width: 100%;
+  min-height: 38px;
+  padding: 10px var(--sp-3);
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* --- 퀘스트 목록·상세 --- */
+a.quest-name-text {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.quest-name-text:focus-visible {
+  outline: none;
+}
+
+.quest-row:has(a.quest-name-text:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--accent-bright);
+}
+
+a.quest-name-text:hover {
+  color: var(--accent);
+}
+
+.quest-gate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+.quest-gate strong {
+  color: var(--text);
+}
+
+.quest-gate.open,
+.quest-gate.check {
+  border-left-color: var(--ok);
+}
+
+.quest-gate.open strong,
+.quest-gate.check strong {
+  color: var(--ok);
+}
+
+/* --- 아이템 검색: 펼친 칸 --- */
+.item-open {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-open:hover {
+  color: var(--accent);
+}
+
+.item-open .prep-arrow {
+  margin-left: auto;
+}
+
+.item-row {
+  cursor: pointer;
+}
+
+.item-table .item-row.open td {
+  border-bottom-color: transparent;
+}
+
+.data-table .item-panel-row:hover {
+  background: none;
+}
+
+.data-table .item-panel-row td {
+  white-space: normal;
+  padding: 0 var(--sp-3) var(--sp-4);
+}
+
+.item-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4) var(--sp-5);
+  padding: var(--sp-4);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.item-panel h3,
+.desk-block h3 {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.item-verdict {
+  margin: 0 0 var(--sp-2);
+}
+
+.item-got {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.item-facts {
+  margin: 0;
+}
+
+.item-facts div {
+  display: flex;
+  gap: var(--sp-3);
+  padding: 3px 0;
+}
+
+.item-facts dt {
+  flex: 0 0 72px;
+  color: var(--text-3);
+  font-size: var(--fs-sub);
+  padding-top: 1px;
+}
+
+.item-facts dd {
+  margin: 0;
+  color: var(--text-2);
+  text-align: left;
+}
+
+.item-facts dd .dim {
+  font-size: var(--fs-sub);
+}
+
+.item-panel-spark {
+  margin: var(--sp-2) 0 0;
+}
+
+.item-panel-needs {
+  grid-column: 1 / -1;
+}
+
+.item-panel-needs .prep-needs {
+  padding: 0;
+  margin: 0 0 var(--sp-2);
+  border: none;
+}
+
+.item-panel-links {
+  margin: 0 0 var(--sp-1);
+  color: var(--text-2);
+}
+
+.item-panel-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.item-panel-actions:empty {
+  display: none;
+}
+
+/* --- 탄약 --- */
+.ammo-gun-note {
+  margin: 0 0 var(--sp-2);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* 열이 7개라 1024·768px에서 넘치지 않게 칸 여백만 줄임 */
+.ammo-table th,
+.ammo-table td {
+  padding-left: 10px;
+  padding-right: 8px;
+}
+
+.ammo-table th.sortable button {
+  padding-left: 10px;
+  padding-right: 8px;
+}
+
+.ammo-table .item-cell {
+  min-width: 160px;
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .ammo-table th:nth-child(6),
+  .ammo-table td:nth-child(6) {
+    display: none;
+  }
+
+  .ammo-table th,
+  .ammo-table td {
+    padding-left: 7px;
+    padding-right: 6px;
+  }
+
+  .ammo-table .item-cell {
+    min-width: 124px;
+  }
+
+  .ammo-table td:nth-child(3),
+  .ammo-table td:nth-child(7) {
+    white-space: normal;
+  }
+
+  .ammo-table .ammo-stat > .dim {
+    display: block;
+  }
+
+  .item-table .item-cell {
+    min-width: 150px;
+  }
+
+  .quest-table th:nth-child(1) {
+    width: 42%;
+  }
+
+  .quest-table th:nth-child(2),
+  .quest-table th:nth-child(3) {
+    width: 18%;
+  }
+
+  .quest-table th:nth-child(4) {
+    width: 22%;
+  }
+}
+
+/* 태블릿·PC 머리글은 한 줄 유지 — 자리가 모자라면 소개 문구가 먼저 줄어든다 */
+@media (min-width: 641px) {
+  .app-header {
+    flex-wrap: nowrap;
+  }
+
+  .app-header .logo {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .app-header .tagline {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* 밝아진 줄 위에서는 흐린 글씨가 4.5:1에 못 미쳐 한 단계 밝게 */
+.data-table tbody tr:hover .dim,
+.data-table tbody tr:hover td.dim,
+.palette-row.active .dim {
+  color: var(--text-2);
+}
+
+.ammo-source {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.ammo-source .dim {
+  font-size: var(--fs-label);
+}
+
+/* --- 맵 상세 --- */
+.map-detail-head {
+  margin-bottom: var(--sp-4);
+}
+
+.map-open {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.map-detail-cols {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--sp-4);
+  align-items: start;
+  margin-top: var(--sp-4);
+}
+
+.map-extract-list {
+  margin-bottom: var(--sp-3);
+}
+
+.map-extract-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 2px var(--sp-4);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+
+/* --- 레이드 전 확인 --- */
+.desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-4);
+}
+
+.desk-server {
+  margin: 0;
+  font-size: var(--fs-sub);
+  color: var(--text-2);
+}
+
+.desk-server.ok > span {
+  color: var(--ok);
+}
+
+.desk-server.bad {
+  color: var(--warn);
+}
+
+.desk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4) var(--sp-5);
+}
+
+.desk-block .hint {
+  margin-bottom: 0;
+}
+
+.desk-block > .quest-link {
+  padding-left: 0;
+}
+
+.desk-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.briefing-section .desk-rows li {
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.briefing-section .desk-rows li:last-child {
+  border-bottom: none;
+}
+
+.desk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.desk-row:hover .desk-row-main {
+  color: var(--accent);
+}
+
+.desk-row-main {
+  min-width: 0;
+}
+
+.desk-row > :last-child {
+  flex-shrink: 0;
+  font-size: var(--fs-sub);
+}
+
+.desk-restock {
+  grid-column: 1 / -1;
+}
+
+.briefing-section .desk-restock ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.briefing-section .desk-restock li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: var(--fs-sub);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.desk-restock-wait {
+  min-height: 24px;
+}
+
+.desk-restock .num {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .map-detail-cols,
+  .item-panel,
+  .desk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    padding-right: 0;
+  }
+
+  .logo {
+    flex: 1 1 auto;
+  }
+
+  .palette-btn {
+    position: static;
+    transform: none;
+  }
+
+  /* 폰: 로고와 빠른 검색이 첫 줄, 소개 문구와 모드 선택이 둘째 줄 */
+  .palette-btn {
+    order: 1;
+  }
+
+  .tagline {
+    order: 2;
+    flex: 1 1 200px;
+    padding-right: 0;
+    /* 글꼴이 바뀌는 순간 두 줄이 됐다가 한 줄이 되며 화면이 밀리는 것을 막음 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mode-select {
+    order: 3;
+  }
+
+  .card-only {
+    display: block;
+  }
+
+  .ammo-source {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .briefing-section {
+    padding: var(--sp-4);
+  }
+
+  /* 날짜 고르기와 이전·다음이 한 줄에 */
+  .briefing-dates {
+    flex-wrap: nowrap;
+    gap: var(--sp-2);
+  }
+
+  .briefing-dates select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .briefing-dates .quest-back {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  /* 버튼을 늘 둘째 줄에 둬야 글꼴이 바뀔 때 줄 수가 달라지지 않는다 */
+  .desk-block .hint .quest-link {
+    display: block;
+    margin: -4px 0 -8px;
+    padding-left: 0;
+  }
+
+  .desk-restock-wait {
+    min-height: 86px; /* 상인 7~8명이 세 줄로 놓이는 높이 */
+  }
+
+  .card-table .item-panel-row {
+    margin-top: calc(-1 * var(--sp-3));
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .data-table.card-table .item-panel-row td {
+    padding: 0;
+  }
+
+  /* 별은 이름 옆에 — 카드 한 줄을 통째로 차지하지 않게 */
+  .card-table .item-row,
+  .card-table tbody tr:has(td.star-col) {
+    position: relative;
+  }
+
+  .card-table td.star-col {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: auto;
+  }
+
+  .card-table td.star-col + td {
+    padding-right: 40px;
+  }
+
+  .card-table .item-open {
+    min-height: 44px;
+  }
+
+  /* 순번 · 완료 · 이름이 한 줄, 상인·레벨은 이름 아래 */
+  .unlock-chain-list li {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+  }
+
+  .unlock-chain-list li > .dim {
+    grid-column: 3;
+  }
+}
+
+/* --- 손가락으로 누르는 기기: 최소 44px --- */
+@media (pointer: coarse) {
+  .btn-ext,
+  .quest-back,
+  .load-more,
+  .search-input,
+  .level-input,
+  select,
+  .mode-select select,
+  .palette-btn,
+  .tabs button,
+  .sub-tabs button,
+  .mode-seg button,
+  .planner-map,
+  .item-chip,
+  .quest-link,
+  .prep-act,
+  .alert-btn,
+  .desk-row,
+  .mapview-floors button,
+  .map-extracts summary,
+  .fee-calc summary,
+  .prep-done summary,
+  .planner-nocoord summary {
+    min-height: 44px;
+  }
+
+  /* 글 속 링크는 줄 간격은 두고 누르는 자리만 넓힘 */
+  .app-footer a,
+  .data-btn,
+  .source-link {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+
+  .hint .quest-link {
+    margin: -10px 0;
+  }
+
+  .map-extracts summary,
+  .fee-calc summary,
+  .prep-done summary,
+  .planner-nocoord summary {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  .toggle,
+  .hero-enter,
+  .weapon-switch {
+    min-height: 44px;
+  }
+
+  .tabs button,
+  .mapview-floors button {
+    min-width: 44px;
+  }
+
+  .prep-need-link {
+    min-height: 44px;
+  }
+
+  .mapmark-pop {
+    padding-right: 44px;
+  }
+
+  .mapmark-pop-close {
+    top: 0;
+    right: 0;
+  }
+
+  .mapmark-pop-done {
+    min-height: 44px;
+  }
+
+  /* 지도 표시는 크기·위치를 그대로 두고 누르는 범위만 넓힘 */
+  .mapextract::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+  }
+
+  a.quest-name-text {
+    padding: 11px 0;
+  }
+
+  .toggle input,
+  .planner-pick input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .star-btn,
+  .done-btn,
+  .fir-step,
+  .fir-step-sm,
+  .prep-step,
+  .mapmark-pop-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .wiki-mini {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .ticker,
+  .ticker-item {
+    min-height: 44px;
   }
 }

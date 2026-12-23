@@ -10,8 +10,9 @@
 //  2. 참조가 전부 id — 아이템·트레이더·맵·스테이션은 id만 오고, 데이터셋끼리 조인해야 함
 //  3. 이름이 본문에 없음 — 본문엔 "<id> Name" 같은 로케일 키가 들어 있고,
 //     `<데이터셋>_<lang>` 사전을 따로 받아 치환한다. 한/영 병기라 ko·en 둘 다 받음
+import { GAME_MODE } from '../lib/gameMode'
+
 const BASE = 'https://json.tarkov.dev'
-const MODE = 'regular' // 게임 모드: regular | pve | pvp-season
 
 export type Locale = Record<string, string>
 
@@ -24,19 +25,6 @@ export interface Dataset<T> {
 // 로케일 사전이 없는 데이터셋 (endpoints의 translations: false)
 const NO_LOCALE = new Set(['barters', 'crafts'])
 
-// json.tarkov.dev는 브라우저(CORS) 요청에 Cache-Control: max-age=691200(8일)을 붙여 준다.
-// 그대로 두면 재방문자가 HTTP 캐시에 남은 최대 8일 전 시세를 본다 → 'no-cache'로 매번
-// 서버에 재검증(ETag)한다. 안 바뀌었으면 304라 본문을 다시 받지 않는다
-const FRESH: RequestInit = { cache: 'no-cache' }
-
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}/${path}`, FRESH)
-  if (!res.ok) {
-    throw new Error(`tarkov.dev 데이터 응답 오류 (HTTP ${res.status})`)
-  }
-  return (await res.json()) as T
-}
-
 export type DatasetName =
   | 'items'
   | 'tasks'
@@ -46,43 +34,199 @@ export type DatasetName =
   | 'barters'
   | 'crafts'
 
+// ---------- 받아 둔 것 먼저, 새것은 뒤에서 ----------
+// json.tarkov.dev는 Cache-Control: max-age=691200(8일)을 붙여 준다. 예전엔 그 때문에
+// 옛 시세를 볼까 봐 매번 서버에 확인하고 나서야(no-cache) 화면을 그렸는데, 아이템이
+// 1.8MB라 재방문도 몇 초씩 기다렸고 연결이 끊기면 받아 둔 데이터가 있어도 전부 오류였다.
+//  1) 브라우저에 남은 사본으로 바로 그린다 (force-cache, 없으면 그냥 네트워크)
+//  2) 곧바로 서버에 새것이 있는지 확인하고, 있으면 바꿔 끼운 뒤 화면에 알린다
+//  3) 확인에 실패하면 '언제 받은 데이터인지'를 화면에 밝힌다 (dataStatus)
+const STALE_OK: RequestInit = { cache: 'force-cache' }
+const FRESH: RequestInit = { cache: 'no-cache' }
+
+interface Loaded {
+  set: Dataset<unknown>
+  stamp: string // 파일들의 Last-Modified — 같으면 내용도 같다
+  modified: number | null // 본문이 만들어진 시각 (epoch ms)
+}
+
+const pathsOf = (name: DatasetName): string[] => {
+  const path = `${GAME_MODE}/${name}`
+  return NO_LOCALE.has(name) ? [path] : [path, `${path}_ko`, `${path}_en`]
+}
+
+// known과 같은 판이면 본문을 읽지 않고 null (아이템은 풀면 17MB라 다시 해석하지 않는 게 이득)
+async function fetchSet(
+  name: DatasetName,
+  init: RequestInit,
+  known?: string,
+): Promise<Loaded | null> {
+  const responses = await Promise.all(
+    pathsOf(name).map((p) => fetch(`${BASE}/${p}`, init)),
+  )
+  const bad = responses.find((r) => !r.ok)
+  if (bad) throw new Error(`tarkov.dev 응답 오류 (HTTP ${bad.status})`)
+  const times = responses.map((r) => r.headers.get('last-modified'))
+  const stamp = times.join('|')
+  if (known !== undefined && times[0] && stamp === known) {
+    for (const r of responses) void r.body?.cancel().catch(() => {})
+    return null
+  }
+  const [body, ko, en] = (await Promise.all(responses.map((r) => r.json()))) as {
+    data: unknown
+  }[]
+  const modified = times[0] ? Date.parse(times[0]) : NaN
+  return {
+    set: {
+      data: body.data,
+      ko: (ko?.data ?? {}) as Locale,
+      en: (en?.data ?? {}) as Locale,
+    },
+    stamp,
+    modified: Number.isNaN(modified) ? null : modified,
+  }
+}
+
 // 데이터셋별 1회 로드 캐시 — 여러 탭이 같은 데이터셋(특히 items)을 공유한다.
-// 실패한 약속은 캐시에서 지워 다음 시도 때 다시 받게 한다 (기존 GraphQL 모듈과 동일 정책)
-const cache = new Map<DatasetName, Promise<Dataset<unknown>>>()
+// 실패한 약속은 지워 다음 시도 때 다시 받게 한다
+const cache = new Map<DatasetName, Promise<Loaded>>()
+const checking = new Set<DatasetName>()
 
 export function loadDataset<T>(name: DatasetName): Promise<Dataset<T>> {
   let hit = cache.get(name)
   if (!hit) {
-    const path = `${MODE}/${name}`
-    hit = (async (): Promise<Dataset<unknown>> => {
-      if (NO_LOCALE.has(name)) {
-        const body = await getJson<{ data: unknown }>(path)
-        return { data: body.data, ko: {}, en: {} }
-      }
-      // 본문·ko·en을 동시에 — 셋 다 CDN 캐시라 병렬이 이득
-      const [body, ko, en] = await Promise.all([
-        getJson<{ data: unknown }>(path),
-        getJson<{ data: Locale }>(`${path}_ko`),
-        getJson<{ data: Locale }>(`${path}_en`),
-      ])
-      return { data: body.data, ko: ko.data, en: en.data }
-    })()
+    hit = fetchSet(name, STALE_OK) as Promise<Loaded>
     cache.set(name, hit)
-    hit.catch(() => cache.delete(name))
+    hit.then(
+      (first) => {
+        markLoaded(name, first.modified)
+        void refresh(name)
+      },
+      () => cache.delete(name),
+    )
   }
-  return hit as Promise<Dataset<T>>
+  return hit.then((l) => l.set as Dataset<T>)
+}
+
+async function refresh(name: DatasetName): Promise<void> {
+  const current = cache.get(name)
+  if (!current || checking.has(name)) return
+  checking.add(name)
+  setStatus({ checking: true })
+  try {
+    const next = await fetchSet(name, FRESH, (await current).stamp)
+    if (next) {
+      cache.set(name, Promise.resolve(next))
+      markLoaded(name, next.modified)
+      announce()
+    }
+    failed.delete(name)
+  } catch {
+    failed.add(name) // 받아 둔 데이터로 계속 보여 주고, 확인 못 했다는 사실만 알린다
+  } finally {
+    checking.delete(name)
+    lastCheck = Date.now()
+    setStatus({ checking: checking.size > 0, failed: failed.size > 0 })
+  }
+}
+
+// 이미 불러온 데이터셋 전부 다시 확인 ("다시 확인" 버튼, 오래 켜 둔 화면)
+export function refreshAll(): void {
+  for (const name of cache.keys()) void refresh(name)
+}
+
+// ---------- 화면에 알리는 상태 ----------
+
+export interface DataStatus {
+  itemsAt: number | null // 지금 보이는 시세가 만들어진 시각
+  checking: boolean // 새 데이터 확인 중
+  failed: boolean // 마지막 확인 실패 — 받아 둔 데이터를 보여 주는 중
+}
+
+let status: DataStatus = { itemsAt: null, checking: false, failed: false }
+const failed = new Set<DatasetName>()
+let lastCheck = 0
+const statusListeners = new Set<() => void>()
+
+function setStatus(patch: Partial<DataStatus>) {
+  const next = { ...status, ...patch }
+  if (
+    next.itemsAt === status.itemsAt &&
+    next.checking === status.checking &&
+    next.failed === status.failed
+  ) {
+    return
+  }
+  status = next
+  statusListeners.forEach((l) => l())
+}
+
+function markLoaded(name: DatasetName, modified: number | null) {
+  if (name === 'items') setStatus({ itemsAt: modified })
+}
+
+export const getDataStatus = (): DataStatus => status
+
+export function subscribeDataStatus(listener: () => void): () => void {
+  statusListeners.add(listener)
+  return () => {
+    statusListeners.delete(listener)
+  }
+}
+
+// 데이터가 바뀌면 (1) 가공해 둔 목록들을 비우고 (2) 화면에 다시 읽으라고 알린다.
+// 데이터셋이 잇따라 바뀌면 한 번으로 묶는다 — 목록을 여러 번 다시 만들지 않게
+let version = 0
+const resets: (() => void)[] = []
+const versionListeners = new Set<() => void>()
+let announceTimer: ReturnType<typeof setTimeout> | undefined
+
+export function onDataReset(reset: () => void): void {
+  resets.push(reset)
+}
+
+function announce() {
+  clearTimeout(announceTimer)
+  announceTimer = setTimeout(() => {
+    resets.forEach((r) => r())
+    version++
+    versionListeners.forEach((l) => l())
+  }, 400)
+}
+
+export const getDataVersion = (): number => version
+
+export function subscribeDataVersion(listener: () => void): () => void {
+  versionListeners.add(listener)
+  return () => {
+    versionListeners.delete(listener)
+  }
+}
+
+// 게임 옆에 하루 종일 켜 두는 화면 — 다시 볼 때 10분이 지났으면 새 시세를 확인한다
+const RECHECK_MS = 10 * 60 * 1000
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck > RECHECK_MS) {
+      refreshAll()
+    }
+  })
+  window.addEventListener('online', refreshAll)
 }
 
 // 로케일 치환 — 사전에 없으면 영어, 그것도 없으면 키 그대로 (upstream tarkov-dev와 같은 정책).
 // 키가 그대로 노출되는 건 미번역 신규 아이템 정도이며 화면은 계속 동작한다
+// 원본 사전 몇 곳에 보이지 않는 제어 문자가 섞여 있다 ("CPU \bfan 쿨러") → 네모로 보여서 뺀다
+const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]/g, (c) => (c === '\n' ? c : '')).trim()
+
 export function trKo(d: Dataset<unknown>, key: string | null | undefined): string {
   if (!key) return ''
-  return (d.ko[key] ?? d.en[key] ?? key).trim()
+  return clean(d.ko[key] ?? d.en[key] ?? key)
 }
 
 export function trEn(d: Dataset<unknown>, key: string | null | undefined): string {
   if (!key) return ''
-  return (d.en[key] ?? d.ko[key] ?? key).trim()
+  return clean(d.en[key] ?? d.ko[key] ?? key)
 }
 
 // 슬롯 이름은 본문에 nameId(mod_pistol_grip)로만 오고, 사전 키는 대문자(MOD_PISTOL_GRIP)
@@ -99,7 +243,7 @@ export interface RawPricePoint {
 }
 
 export async function loadPriceHistory(id: string): Promise<RawPricePoint[]> {
-  const res = await fetch(`${BASE}/${MODE}/prices/${encodeURIComponent(id)}`, FRESH)
+  const res = await fetch(`${BASE}/${GAME_MODE}/prices/${encodeURIComponent(id)}`, FRESH)
   if (res.status === 404) return []
   if (!res.ok) throw new Error(`tarkov.dev 시세 응답 오류 (HTTP ${res.status})`)
   const body = (await res.json()) as { data?: RawPricePoint[] }
@@ -165,6 +309,12 @@ export interface RawItem {
   categories: string[] // 카테고리 id — [0]이 가장 구체적인 분류
   properties: RawItemProperties | null
   buyFromTrader: RawTraderOffer[]
+  sellToTrader?: { trader: string; priceRUB: number }[]
+  lastOfferCount?: number | null // 마지막 확인 때 플리에 올라와 있던 매물 수
+  low24hPrice?: number | null
+  high24hPrice?: number | null
+  minLevelForFlea?: number | null
+  wikiLink?: string | null
 }
 
 export interface RawCategory {
@@ -189,8 +339,28 @@ export interface RawTrader {
   name: string // 로케일 키
   normalizedName: string
   imageLink: string | null
+  resetTime?: string | null // 다음 재입고 시각 (ISO)
 }
 
 export function loadTraders(): Promise<Dataset<Record<string, RawTrader>>> {
   return loadDataset<Record<string, RawTrader>>('traders')
+}
+
+// ---------- 게임 서버 상태 ----------
+
+export interface ServerStatus {
+  code: number // 0 정상 · 그 밖은 점검·불안정·중단
+  message: string
+}
+
+interface RawStatus {
+  data?: { generalStatus?: { status?: number; message?: string } | null } | null
+}
+
+export async function loadServerStatus(): Promise<ServerStatus | null> {
+  const res = await fetch(`${BASE}/status`, FRESH)
+  if (!res.ok) return null
+  const g = ((await res.json()) as RawStatus).data?.generalStatus
+  if (g?.status == null) return null
+  return { code: g.status, message: g.message ?? '' }
 }

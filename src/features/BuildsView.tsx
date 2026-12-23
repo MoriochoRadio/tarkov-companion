@@ -15,6 +15,7 @@ import { fetchAmmo } from '../api/tarkov'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { formatRub } from '../lib/format'
 import { ErrorState, TableSkeleton } from './Skeleton'
+import { PriceStamp } from './DataNotice'
 
 const collator = new Intl.Collator('ko')
 
@@ -377,7 +378,7 @@ function BuildCard({
               줄이 갈려 숫자가 흩어지던 문제 */}
           <span className="build-stats num">
             <span>
-              <em>트레이더</em>
+              <em>상인</em>
               <span>
                 {view.traderCost != null ? formatRub(view.traderCost) : '—'}
                 {view.partial && <span className="dim">+α</span>}
@@ -473,9 +474,7 @@ function BuildCard({
           </ul>
           {weapon.caliber && <AmmoRecs caliber={weapon.caliber} />}
           <p className="hint build-fineprint">
-            슬롯 순서·라벨은 부품 분류 기준(게임 실제 슬롯과 약간 다를 수 있음) · 배너는
-            기본 프리셋 기준 · 에르고/반동은 부품 보정 단순 합산 근사치 · 부품을 누르면
-            아이템 검색으로 이동
+            에르고·반동은 부품 수치를 더한 어림값이고, 사진은 기본 조립 상태입니다.
             {def.source && (
               <>
                 {' · '}
@@ -580,25 +579,25 @@ export function BuildsView({ onItem }: { onItem?: (name: string) => void }) {
   return (
     <div>
       <div className="toolbar">
-        <select value={category} onChange={(e) => setCategory(e.target.value as '' | BuildCategory)}>
-          <option value="">전체 카테고리</option>
+        <select aria-label="무기 종류" value={category} onChange={(e) => setCategory(e.target.value as '' | BuildCategory)}>
+          <option value="">무기 종류 전체</option>
           {(Object.keys(CATEGORY_LABELS) as BuildCategory[]).map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
         </select>
-        <select value={tier} onChange={(e) => setTier(e.target.value)}>
-          <option value="">트레이더 레벨 전체</option>
+        <select aria-label="상인 레벨" value={tier} onChange={(e) => setTier(e.target.value)}>
+          <option value="">상인 레벨 전체</option>
           {[1, 2, 3, 4].map((n) => (
             <option key={n} value={n}>
-              내 트레이더 LL{n} 이하
+              내 상인 LL{n} 이하
             </option>
           ))}
         </select>
         {allTags.length > 0 && (
-          <select value={tag} onChange={(e) => setTag(e.target.value)}>
-            <option value="">전체 용도</option>
+          <select aria-label="용도" value={tag} onChange={(e) => setTag(e.target.value)}>
+            <option value="">용도 전체</option>
             {allTags.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -608,10 +607,8 @@ export function BuildsView({ onItem }: { onItem?: (name: string) => void }) {
         )}
       </div>
       <p className="hint">
-        카드를 누르면 인게임 모딩 창처럼 슬롯 순서대로 부품·구매처 표시 · 부품별로
-        트레이더(티어 내 현금) vs 플리 중 <span className="stat-up">싼 쪽을 강조</span> ·
-        총비용은 “트레이더만” / “플리 포함” 두 가지 · ⚿ = 퀘스트 해금 · 부품을 누르면
-        아이템 검색으로 이동 · 패치로 부품·시세가 바뀔 수 있습니다
+        카드를 누르면 부품별로 어디서 사는 게 싼지 나옵니다. ⚿는 퀘스트로 풀리는
+        부품입니다. <PriceStamp />
       </p>
       {views.length === 0 && <p className="hint">조건에 맞는 빌드가 없습니다.</p>}
       <div className="build-grid">

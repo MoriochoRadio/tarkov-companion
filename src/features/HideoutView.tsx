@@ -172,10 +172,9 @@ function BuildOrderView({
         </label>
       </div>
       <p className="hint">
-        선행 조건(아래 레벨·요구 스테이션)이 먼저 오도록 정렬한 추천 건설 순서 —
-        같은 시점이면 트레이더 LL이 낮게 풀리는 것부터 ·{' '}
-        <span className="badge-ready">건설 가능</span> = 선행을 모두 지어 바로
-        착공 가능 · 남은 FIR 요구 레벨 <span className="num">{firTotal}</span>개
+        먼저 지어야 하는 것부터 늘어놓은 순서입니다.{' '}
+        <span className="badge-ready">건설 가능</span>은 지금 바로 지을 수 있습니다. FIR이 필요한
+        남은 레벨 <span className="num">{firTotal}</span>개
       </p>
       <ol className="bo-list">
         {shown.map((s) => {
@@ -195,7 +194,7 @@ function BuildOrderView({
                   <strong className="bo-station-name">{s.station.name}</strong>
                   <span className="bo-lv num">{s.level.level}레벨</span>
                   {s.gateLL > 1 && (
-                    <span className="prep-chip" title="이 레벨까지 가는 데 필요한 트레이더 로열티 (선행 포함)">
+                    <span className="prep-chip" title="이 레벨까지 가는 데 필요한 상인 로열티 (선행 포함)">
                       LL{s.gateLL} 시점
                     </span>
                   )}
@@ -303,10 +302,8 @@ export function HideoutView() {
       ) : (
         <>
           <p className="hint">
-            스테이션을 누르면 레벨별 요구 아이템·선행 조건 ·{' '}
-            <span className="badge-fir">FIR</span> = 레이드에서 직접 획득(체크
-            표시)한 것만 인정 — 1.0부터 은신처도 일부 적용 · “지었음”으로 표시한
-            레벨은 통합 체크리스트 집계에서 빠집니다
+            지은 레벨을 “지었음”으로 표시하면 체크리스트에서 빠집니다.{' '}
+            <span className="badge-fir">FIR</span>은 레이드에서 직접 얻은 것만 인정됩니다.
           </p>
           <ul className="station-grid">
             {stations.map((s) => {

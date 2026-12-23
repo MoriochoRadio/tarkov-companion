@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
+import { modeKey } from './gameMode'
 
 // 준비물 체크리스트 "모은 개수" — itemId → count.
 // favorites.ts와 같은 패턴(useSyncExternalStore + localStorage)이지만
 // 집합이 아니라 숫자 맵이라 별도 스토어로 둠
 
-const KEY = 'tc:prep-counts'
+const KEY = modeKey('tc:prep-counts')
 const MAX = 9999 // 오입력 폭주 방지용 상한
 
 let counts: Readonly<Record<string, number>> = {}

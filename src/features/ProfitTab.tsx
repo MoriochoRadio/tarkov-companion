@@ -10,9 +10,12 @@ import { useAsyncData } from '../hooks/useAsyncData'
 import { HIDEOUT_BUILT_KEY, useIdSet } from '../lib/favorites'
 import { fleaFee } from '../lib/fleaFee'
 import { formatRub } from '../lib/format'
-import { consumePendingProfit } from '../lib/searchSeed'
+import { useRoute } from '../lib/router'
+import { BackButton } from './BackButton'
+import { PriceStamp } from './DataNotice'
 import { KeysView } from './KeysView'
 import { ErrorState, TableSkeleton } from './Skeleton'
+import { useSticky } from '../hooks/useSticky'
 
 const PAGE_SIZE = 50
 // 데이터 도착 직후 첫 화면은 소량만 — 행마다 재료 아이콘이 여러 개라
@@ -128,14 +131,14 @@ export function ProfitTab() {
     const [items, data] = await Promise.all([fetchAllItems(), fetchProfitData()])
     return { items: new Map(items.map((i) => [i.id, i])), ...data }
   })
-  const [mode, setMode] = useState<Mode>('craft')
-  const [station, setStation] = useState('')
-  const [builtOnly, setBuiltOnly] = useState(false)
-  const [craftSort, setCraftSort] = useState<CraftSort>('perHour')
-  const [traderLevel, setTraderLevel] = useState('')
+  const [mode, setMode] = useSticky<Mode>('profit-mode', 'craft')
+  const [station, setStation] = useSticky<string>('profit-station', '')
+  const [builtOnly, setBuiltOnly] = useSticky<boolean>('profit-builtOnly', false)
+  const [craftSort, setCraftSort] = useSticky<CraftSort>('profit-craftSort', 'perHour')
+  const [traderLevel, setTraderLevel] = useSticky<string>('profit-traderLevel', '')
   const [visible, setVisible] = useState(FIRST_PAINT_ROWS)
   // 필요템에서 "🔁 제작·바터"로 점프해 오면 그 아이템 레시피만 (Phase 41)
-  const [outputItem, setOutputItem] = useState<string | null>(() => consumePendingProfit())
+  const outputItem = useRoute().q.item ?? null
   const { ids: built } = useIdSet(HIDEOUT_BUILT_KEY)
 
   // 첫 페인트 후 한 페이지 분량으로 확장 (2단계 렌더 — 퀘스트 탭과 동일 패턴)
@@ -251,7 +254,7 @@ export function ProfitTab() {
   }, [outputItem, state])
 
   if (state.status === 'loading') {
-    return <TableSkeleton rows={8} label="크래프트·바터 데이터 불러오는 중…" />
+    return <TableSkeleton rows={8} label="제작·물물교환 불러오는 중…" />
   }
   if (state.status === 'error') {
     return <ErrorState message={state.message} onRetry={state.reload} />
@@ -262,23 +265,20 @@ export function ProfitTab() {
     return (
       <div>
         <div className="toolbar">
-          <button className="quest-back" onClick={() => setOutputItem(null)}>
-            ← 전체 돈벌이 보기
-          </button>
+          <BackButton tab="profit" label="전체 돈벌이 보기" />
         </div>
         <p className="hint">
-          🔁 <b>{outRecipes.name}</b> 만들기/바꾸기 — 재료 → 산출 · 수익 = 산출 플리
-          실수익(수수료 제외) − 재료 플리 시세 · 시세 미확인 재료가 있으면 수익 생략
+          <b>{outRecipes.name}</b> 얻는 법. 수익은 만든 물건을 플리에 팔아 수수료와 재룟값을
+          뺀 값입니다.
         </p>
         {none && (
           <p className="hint">
-            이 아이템을 만들거나 바터로 얻는 레시피가 없습니다 (플리·트레이더에서 직접
-            구매).
+            이 아이템은 제작이나 물물교환으로 얻을 수 없습니다.
           </p>
         )}
         {outRecipes.crafts.length > 0 && (
           <>
-            <h3 className="profit-out-h">🏭 은신처 크래프트 {outRecipes.crafts.length}</h3>
+            <h3 className="profit-out-h">🏭 은신처 제작 {outRecipes.crafts.length}</h3>
             <ul className="profit-list">
               {outRecipes.crafts.map((row) => (
                 <RecipeRow
@@ -294,7 +294,7 @@ export function ProfitTab() {
         )}
         {outRecipes.barters.length > 0 && (
           <>
-            <h3 className="profit-out-h">🤝 트레이더 바터 {outRecipes.barters.length}</h3>
+            <h3 className="profit-out-h">🤝 물물교환 {outRecipes.barters.length}</h3>
             <ul className="profit-list">
               {outRecipes.barters.map((row) => (
                 <RecipeRow
@@ -325,7 +325,7 @@ export function ProfitTab() {
               setVisible(PAGE_SIZE)
             }}
           >
-            은신처 크래프트
+            은신처 제작
           </button>
           <button
             className={mode === 'barter' ? 'active' : ''}
@@ -334,7 +334,7 @@ export function ProfitTab() {
               setVisible(PAGE_SIZE)
             }}
           >
-            트레이더 바터
+            물물교환
           </button>
           <button
             className={mode === 'keys' ? 'active' : ''}
@@ -346,6 +346,7 @@ export function ProfitTab() {
         {mode === 'keys' ? null : mode === 'craft' ? (
           <>
             <select
+              aria-label="스테이션"
               value={station}
               onChange={(e) => {
                 setStation(e.target.value)
@@ -360,6 +361,7 @@ export function ProfitTab() {
               ))}
             </select>
             <select
+              aria-label="정렬"
               value={craftSort}
               onChange={(e) => setCraftSort(e.target.value as CraftSort)}
             >
@@ -380,16 +382,17 @@ export function ProfitTab() {
           </>
         ) : (
           <select
+            aria-label="상인 레벨"
             value={traderLevel}
             onChange={(e) => {
               setTraderLevel(e.target.value)
               setVisible(PAGE_SIZE)
             }}
           >
-            <option value="">트레이더 레벨 전체</option>
+            <option value="">상인 레벨 전체</option>
             {[1, 2, 3, 4].map((n) => (
               <option key={n} value={n}>
-                내 트레이더 LL{n} 이하
+                내 상인 LL{n} 이하
               </option>
             ))}
           </select>
@@ -398,17 +401,14 @@ export function ProfitTab() {
       {mode === 'keys' && <KeysView />}
       {mode !== 'keys' && (
       <p className="hint">
-        {mode === 'craft'
-          ? '수익 = 산출물 플리 실수익(수수료 제외) − 재료 플리 시세 · 🔧 도구는 소모되지 않아 비용 제외 · "내 은신처" 토글은 준비물 탭의 "지었음" 체크 기준'
-          : '수익 = 받는 아이템 플리 실수익(수수료 제외) − 주는 아이템 플리 시세 · ⚿ = 퀘스트 해금'}{' '}
-        · 시세 없는 재료(도그태그·전용 아이템)가 낀 레시피는 제외 ·{' '}
-        {total}개
+        {total}개 · 수익은 플리에 팔아 수수료와 재룟값을 뺀 값
+        {mode === 'barter' && ' · ⚿ 퀘스트 해금 필요'} · <PriceStamp />
       </p>
       )}
       {builtOnly && total === 0 && mode === 'craft' && (
         <p className="hint">
-          준비물 탭 → 은신처에서 지은 레벨을 “지었음”으로 표시하면 여기에 내가
-          돌릴 수 있는 크래프트만 모입니다.
+          내 진행 → 은신처에서 지은 레벨을 “지었음”으로 표시하면 내가 돌릴 수 있는 제작만
+          여기에 모입니다.
         </p>
       )}
       {mode !== 'keys' && (

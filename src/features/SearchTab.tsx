@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { usePriceAlerts } from '../lib/priceAlerts'
 import {
   fetchAllItems,
@@ -10,10 +10,13 @@ import {
 import { useAsyncData } from '../hooks/useAsyncData'
 import { FAV_ITEMS_KEY, useIdSet } from '../lib/favorites'
 import { fleaFee } from '../lib/fleaFee'
-import { consumePendingSearch } from '../lib/searchSeed'
+import { navigate, useRoute } from '../lib/router'
+import { matchesTokens, matchRank, parseQuery } from '../lib/searchText'
 import { formatPercent, formatRub, percentClass } from '../lib/format'
 import { CountUp } from './CountUp'
+import { PriceStamp } from './DataNotice'
 import { FeeCalc } from './FeeCalc'
+import { ItemPanel } from './ItemPanel'
 import { ItemCell } from './ItemRow'
 import { ErrorState, TableSkeleton } from './Skeleton'
 import { Sparkline } from './Sparkline'
@@ -33,10 +36,15 @@ function netOf(item: TarkovItem): number {
   return price - fleaFee(item.basePrice, price, getFleaRates())
 }
 
-type SortKey = 'price' | 'net' | 'change' | 'name'
+type SortKey = 'match' | 'price' | 'net' | 'change' | 'name'
+
+const byPrice = (a: TarkovItem, b: TarkovItem) =>
+  (b.avg24hPrice ?? 0) - (a.avg24hPrice ?? 0)
 
 const SORTS: { key: SortKey; label: string; cmp: (a: TarkovItem, b: TarkovItem) => number }[] = [
-  { key: 'price', label: '시세 높은순', cmp: (a, b) => (b.avg24hPrice ?? 0) - (a.avg24hPrice ?? 0) },
+  // 관련도순: 이름이 똑같은 것 → 그 말로 시작하는 것 → 나머지 (SearchTab에서 먼저 비교)
+  { key: 'match', label: '관련도순', cmp: byPrice },
+  { key: 'price', label: '시세 높은순', cmp: byPrice },
   { key: 'net', label: '실수익 높은순', cmp: (a, b) => netOf(b) - netOf(a) },
   {
     key: 'change',
@@ -101,7 +109,7 @@ function AlertCell({ item }: { item: TarkovItem }) {
   if (editing) {
     return (
       <span className="alert-edit">
-        <select value={dir} onChange={(e) => setDir(e.target.value as 'above' | 'below')}>
+        <select aria-label="알림 조건" value={dir} onChange={(e) => setDir(e.target.value as 'above' | 'below')}>
           <option value="above">이상</option>
           <option value="below">이하</option>
         </select>
@@ -110,6 +118,7 @@ function AlertCell({ item }: { item: TarkovItem }) {
           type="number"
           min="1"
           placeholder="목표가"
+          aria-label="목표가 (루블)"
           value={priceText}
           onChange={(e) => setPriceText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && save()}
@@ -134,8 +143,8 @@ function AlertCell({ item }: { item: TarkovItem }) {
         {typeof Notification !== 'undefined' &&
           Notification.permission === 'denied' && (
             <span className="hint alert-denied">
-              ⚠ 브라우저 알림이 차단돼 있어 푸시는 안 와요 — 주소창 자물쇠에서 알림을
-              허용하면 됩니다. 지금은 목록의 ✅ 표시로만 확인돼요.
+              브라우저 알림이 차단되어 있습니다. 주소창 왼쪽 아이콘에서 알림을 허용하세요.
+              지금은 목록의 ✅ 표시로만 확인할 수 있습니다.
             </span>
           )}
       </span>
@@ -154,7 +163,12 @@ function AlertCell({ item }: { item: TarkovItem }) {
     )
   }
   return (
-    <button className="alert-btn" onClick={openEdit} title="목표가 알림 설정">
+    <button
+      className="alert-btn"
+      onClick={openEdit}
+      title="목표가 알림 설정"
+      aria-label={`${item.name} 목표가 알림 설정`}
+    >
       🔔
     </button>
   )
@@ -180,6 +194,10 @@ function ItemsTable({
   histories,
   countUp = false,
   withAlerts = false,
+  openId,
+  onOpen,
+  onQuest,
+  onProfit,
 }: {
   rows: TarkovItem[]
   favIds: ReadonlySet<string>
@@ -187,9 +205,16 @@ function ItemsTable({
   histories: Map<string, PricePoint[]> | null
   countUp?: boolean
   withAlerts?: boolean // 즐겨찾기 모아보기 전용 — 목표가 알림 열
+  openId: string | null // 펼친 아이템
+  onOpen: (id: string | null) => void
+  onQuest?: (id: string) => void
+  onProfit?: (id: string) => void
 }) {
+  // 추이 칸은 즐겨찾기에만 값이 있다 — 하나도 없으면 빈 칸 대신 열을 뺀다
+  const withHistory = rows.some((r) => favIds.has(r.id))
+  const cols = 5 + Number(withHistory) + Number(withAlerts)
   return (
-    <table className="data-table">
+    <table className="data-table card-table item-table">
       <thead>
         <tr>
           <th className="star-col">★</th>
@@ -199,13 +224,21 @@ function ItemsTable({
             실수익
           </th>
           <th className="num">48시간 변동</th>
-          <th>7일 추이</th>
+          {withHistory && <th>7일 추이</th>}
           {withAlerts && <th>가격 알림</th>}
         </tr>
       </thead>
       <tbody>
         {rows.map((item) => (
-          <tr key={item.id}>
+          <Fragment key={item.id}>
+          <tr
+            className={`item-row${openId === item.id ? ' open' : ''}`}
+            onClick={(e) => {
+              // 별·알림 입력 같은 안쪽 조작은 제 할 일만 한다
+              if ((e.target as HTMLElement).closest('button, a, input, select')) return
+              onOpen(openId === item.id ? null : item.id)
+            }}
+          >
             <td className="star-col">
               <StarButton
                 on={favIds.has(item.id)}
@@ -214,13 +247,22 @@ function ItemsTable({
               />
             </td>
             <td>
-              <ItemCell
-                iconLink={item.iconLink}
-                name={item.name}
-                shortName={item.shortName}
-              />
+              <button
+                className="item-open"
+                aria-expanded={openId === item.id}
+                onClick={() => onOpen(openId === item.id ? null : item.id)}
+              >
+                <ItemCell
+                  iconLink={item.iconLink}
+                  name={item.name}
+                  shortName={item.shortName}
+                />
+                <span className="prep-arrow" aria-hidden>
+                  {openId === item.id ? '▾' : '▸'}
+                </span>
+              </button>
             </td>
-            <td className="num">
+            <td className="num" data-label="플리 평균가">
               {countUp && (item.avg24hPrice ?? 0) > 0 ? (
                 <CountUp
                   value={item.avg24hPrice!}
@@ -231,53 +273,113 @@ function ItemsTable({
                 formatRub(item.avg24hPrice)
               )}
             </td>
-            <td className="num">
+            <td className="num" data-label="실수익">
               <NetCell item={item} />
             </td>
-            <td className={`num ${percentClass(item.changeLast48hPercent)}`}>
+            <td
+              className={`num ${percentClass(item.changeLast48hPercent)}`}
+              data-label="48시간 변동"
+            >
               {formatPercent(item.changeLast48hPercent)}
             </td>
-            <td className="spark-cell">
-              <HistoryCell
-                isFav={favIds.has(item.id)}
-                points={histories?.get(item.id)}
-              />
-            </td>
+            {withHistory && (
+              <td className="spark-cell" data-label={favIds.has(item.id) ? '7일 추이' : undefined}>
+                <HistoryCell
+                  isFav={favIds.has(item.id)}
+                  points={histories?.get(item.id)}
+                />
+              </td>
+            )}
             {withAlerts && (
               <td data-label="가격 알림">
                 <AlertCell item={item} />
               </td>
             )}
           </tr>
+          {openId === item.id && (
+            <tr className="item-panel-row">
+              <td colSpan={cols}>
+                <ItemPanel item={item} onQuest={onQuest} onProfit={onProfit} />
+              </td>
+            </tr>
+          )}
+          </Fragment>
         ))}
       </tbody>
     </table>
   )
 }
 
-export function SearchTab() {
+export function SearchTab({
+  onQuest,
+  onProfit,
+}: {
+  onQuest?: (id: string) => void
+  onProfit?: (id: string) => void
+}) {
   const state = useAsyncData(fetchAllItems)
-  // 티커 클릭으로 넘어온 검색어가 있으면 그걸로 시작
-  const [query, setQuery] = useState(() => consumePendingSearch() ?? '')
-  const [sortKey, setSortKey] = useState<SortKey>('price')
+  const route = useRoute()
+  // 검색어와 펼친 아이템은 주소에 남긴다 — 새로고침·뒤로가기·링크 공유가 되게
+  const routeQuery = route.q.q ?? ''
+  const [query, setQuery] = useState(routeQuery)
+  const written = useRef(routeQuery)
+  const [sortKey, setSortKey] = useState<SortKey>('match')
   const { ids: favIds, toggle: toggleFav } = useIdSet(FAV_ITEMS_KEY)
 
-  const results = useMemo(() => {
-    if (state.status !== 'ready') return []
-    const q = query.trim().toLowerCase()
-    if (q.length < 2) return []
+  // 티커·빠른 검색에서 이 탭 안으로 다시 들어온 경우 — 주소가 바뀌었으면 검색창도 맞춘다
+  useEffect(() => {
+    if (routeQuery === written.current) return
+    written.current = routeQuery
+    setQuery(routeQuery)
+  }, [routeQuery])
+
+  // 글자마다 주소를 바꾸면 느리고 기록이 지저분해져서, 잠깐 멈췄을 때 한 번만
+  useEffect(() => {
+    const text = query.trim()
+    if (text === written.current) return
+    const t = setTimeout(() => {
+      written.current = text
+      navigate({ tab: 'search', q: { q: text } }, { replace: true })
+    }, 350)
+    return () => clearTimeout(t)
+  }, [query])
+
+  const typed = useDeferredValue(query) // 느린 기기에서 글자 입력이 목록 그리기에 밀리지 않게
+  const tokens = useMemo(() => parseQuery(typed), [typed])
+  const searching = tokens.join('').length >= 2
+
+  const { results, matched } = useMemo(() => {
+    if (state.status !== 'ready' || !searching) return { results: [], matched: 0 }
     const cmp = (SORTS.find((s) => s.key === sortKey) ?? SORTS[0]).cmp
     // 정렬 전에 MAX_RESULTS로 자르면 "시세 상위 50" 안에서만 재정렬돼 의미가 어긋남
     // → 전체 매칭을 정렬한 뒤 자른다 (매칭 수가 많아도 비교는 가벼움)
-    return state.data
-      .filter(
-        (item) =>
-          item.name.toLowerCase().includes(q) ||
-          item.shortName.toLowerCase().includes(q),
-      )
-      .sort(cmp)
-      .slice(0, MAX_RESULTS)
-  }, [state, query, sortKey])
+    const all = state.data
+      .filter((item) => matchesTokens(item.searchKey, tokens))
+      .map((item) => ({
+        item,
+        rank: sortKey === 'match' ? matchRank(item.searchKey, tokens) : 0,
+      }))
+      .sort((a, b) => a.rank - b.rank || cmp(a.item, b.item))
+    return {
+      results: all.slice(0, MAX_RESULTS).map((r) => r.item),
+      matched: all.length,
+    }
+  }, [state, tokens, searching, sortKey])
+
+  // 펼친 아이템: 주소에 적힌 것 → 없으면, 이름이 정확히 맞거나 결과가 하나뿐일 때 자동으로
+  const picked = route.q.item
+  const auto =
+    searching &&
+    results.length > 0 &&
+    (results.length === 1 || matchRank(results[0].searchKey, tokens) === 0)
+      ? results[0].id
+      : null
+  const openId = picked === 'none' ? null : (picked ?? auto)
+  const setOpen = (id: string | null) =>
+    navigate(
+      { tab: 'search', q: { q: query.trim(), item: id ?? (auto ? 'none' : null) } },
+      { replace: true },
+    )
 
   // 검색하지 않을 때는 즐겨찾기 모아보기 — "내 관심 아이템 시세 한눈에"
   const favorites = useMemo(() => {
@@ -298,7 +400,6 @@ export function SearchTab() {
   )
   const histories = histState.status === 'ready' ? histState.data : null
 
-  const searching = query.trim().length >= 2
   const showingFavs = !searching && favorites.length > 0
 
   // 즐겨찾기 모아보기가 한 번 표시되면 이후로는 카운트업 안 함.
@@ -308,7 +409,7 @@ export function SearchTab() {
   }, [showingFavs])
 
   if (state.status === 'loading') {
-    return <TableSkeleton label="아이템 데이터 불러오는 중… (최초 1회, 약 5초)" />
+    return <TableSkeleton label="아이템 데이터 불러오는 중…" />
   }
   if (state.status === 'error') {
     return <ErrorState message={state.message} onRetry={state.reload} />
@@ -320,10 +421,12 @@ export function SearchTab() {
         <input
           className="search-input"
           type="search"
-          placeholder="아이템 이름 검색 (한국어/영어, 2글자 이상)"
+          placeholder="아이템 이름 (한국어·영어·약칭)"
+          aria-label="아이템 이름 검색"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          autoFocus
+          // 폰에서는 열자마자 자판이 올라와 화면을 가리므로 마우스 기기에서만
+          autoFocus={window.matchMedia('(hover: hover)').matches}
         />
         {searching && (
           <select
@@ -340,22 +443,31 @@ export function SearchTab() {
           </select>
         )}
       </div>
-      <FeeCalc items={state.data} />
       {searching && results.length === 0 && (
-        <p className="status">검색 결과 없음</p>
+        <p className="status empty">
+          “{typed.trim()}”에 맞는 아이템이 없습니다. 한국어 이름, 영어 이름, 약칭(예: LEDX)으로
+          찾을 수 있습니다.
+        </p>
       )}
       {searching && results.length > 0 && (
         <>
           <p className="hint">
-            플리마켓 24시간 평균가 기준 · 최대 {MAX_RESULTS}개 표시 · ‘—’는 플리마켓
-            거래 불가 아이템 · 실수익 = 시세로 팔 때 등록 수수료(1개, 할인 없음)를 뺀
-            금액 · ★를 누르면 즐겨찾기에 저장되고 7일 추이가 표시됨
+            <span role="status">
+              {matched > MAX_RESULTS
+                ? `${matched}개 중 ${MAX_RESULTS}개`
+                : `${matched}개`}
+            </span>{' '}
+            · 실수익은 등록 수수료를 뺀 1개 값 · <PriceStamp />
           </p>
           <ItemsTable
             rows={results}
             favIds={favIds}
             onToggleFav={toggleFav}
             histories={histories}
+            openId={openId}
+            onOpen={setOpen}
+            onQuest={onQuest}
+            onProfit={onProfit}
           />
         </>
       )}
@@ -363,15 +475,18 @@ export function SearchTab() {
         <>
           <h2 className="fav-heading">★ 즐겨찾기 ({favorites.length})</h2>
           <p className="hint">
-            이 브라우저에 저장됨 · ★를 다시 누르면 해제 · 🔔 목표가 알림 —
-            사이트가 열려 있는 동안 5분마다 시세를 확인해 브라우저 알림 (탭을
-            닫으면 멈춤, 발동 후엔 ✅ — 다시 저장하면 재무장)
+            🔔는 목표가 알림입니다. 이 사이트를 열어 둔 동안 15분마다 확인합니다. ·{' '}
+            <PriceStamp />
           </p>
           <ItemsTable
             rows={favorites}
             favIds={favIds}
             onToggleFav={toggleFav}
             histories={histories}
+            openId={openId}
+            onOpen={setOpen}
+            onQuest={onQuest}
+            onProfit={onProfit}
             countUp={!favCountedUp}
             withAlerts
           />
@@ -379,10 +494,10 @@ export function SearchTab() {
       )}
       {!searching && favorites.length === 0 && (
         <p className="hint">
-          검색 결과에서 ★를 누르면 즐겨찾기에 저장되고, 검색창이 비어 있을 때 여기에
-          모아 보입니다.
+          자주 보는 아이템은 ★를 눌러 두면 여기에 시세가 모입니다.
         </p>
       )}
+      <FeeCalc items={state.data} />
     </div>
   )
 }

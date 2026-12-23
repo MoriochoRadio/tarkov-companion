@@ -23,6 +23,10 @@ import {
   type ViewMarker,
 } from './MapViewer'
 import { ErrorState, TableSkeleton } from './Skeleton'
+import { levelRank } from '../lib/questGate'
+import { navigate, useRoute } from '../lib/router'
+import { matchesTokens, parseQuery } from '../lib/searchText'
+import { useSticky } from '../hooks/useSticky'
 
 // 맵 퀘스트 플래너 1단계 (Phase 25) — "한 레이드에 퀘스트 몰아 밀기".
 // 맵 선택 → 그 맵에 목표가 있는 퀘스트를 체크 → 목표 유형 분류 +
@@ -170,7 +174,7 @@ function BagPanel({
       <div className="planner-bag-body">
         {pickCount === 0 && (
           <p className="hint">
-            아래 목록에서 퀘스트를 체크하면 지참물이 여기에 합산됩니다.
+            할 퀘스트를 체크하면 챙길 물건이 여기에 모입니다.
           </p>
         )}
         {bag.carry.length > 0 && (
@@ -251,12 +255,23 @@ export function PlannerTab({
 }) {
   const questsState = useAsyncData(fetchQuests)
   const mapsState = useAsyncData(fetchMaps) // normalizedName(딥링크)용 — 맵 탭과 캐시 공유
-  const [mapId, setMapId] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
+  // 고른 맵은 주소에 — 레이드 중 폰에서 새로고침해도 그 맵 그대로.
+  // 다른 탭에 갔다 오면 마지막에 보던 맵을 다시 연다
+  const routeId = useRoute().id
+  const [lastMap, setLastMap] = useSticky<string>('planner-map', '')
+  const mapId = routeId ?? (lastMap || null)
+  useEffect(() => {
+    if (routeId) setLastMap(routeId)
+  }, [routeId, setLastMap])
+  const setMapId = (id: string | null) => {
+    setLastMap(id ?? '')
+    navigate({ tab: 'planner', id }, { replace: true })
+  }
+  const [query, setQuery] = useSticky<string>('planner-query', '')
   const [level, setLevel] = usePlayerLevel()
-  const [activeOnly, setActiveOnly] = useState(false)
+  const [activeOnly, setActiveOnly] = useSticky<boolean>('planner-activeOnly', false)
   const [visible, setVisible] = useState(FIRST_PAINT_ROWS)
-  const [showMap, setShowMap] = useState(false)
+  const [showMap, setShowMap] = useSticky<boolean>('planner-showMap', true)
   const { picks, toggle, clear } = usePlannerPicks()
   const { hidden, toggle: toggleHidden, clearMap: clearHidden } = usePlannerHidden()
   const { done, toggle: toggleDone } = usePlannerDone()
@@ -331,19 +346,21 @@ export function PlannerTab({
   const mapQuests = useMemo(() => {
     if (!mapId) return []
     const lvl = Number(level)
-    const q = query.trim().toLowerCase()
+    const tokens = parseQuery(query)
     const out: { quest: Quest; objectives: QuestObjective[] }[] = []
     for (const quest of quests) {
       if (level && quest.minPlayerLevel > lvl) continue
       if (activeOnly && !activeIds.has(quest.id)) continue
-      if (q && !quest.searchKey.includes(q)) continue
+      if (!matchesTokens(quest.searchKey, tokens)) continue
       const objectives = quest.objectives.filter((o) => onMap(o, mapId))
       if (objectives.length === 0) continue
       out.push({ quest, objectives })
     }
     return out.sort(
       (a, b) =>
-        a.quest.minPlayerLevel - b.quest.minPlayerLevel ||
+        // 진행 중인 퀘스트 먼저, 그다음 레벨순
+        Number(activeIds.has(b.quest.id)) - Number(activeIds.has(a.quest.id)) ||
+        levelRank(a.quest) - levelRank(b.quest) ||
         collator.compare(a.quest.nameKo, b.quest.nameKo),
     )
   }, [quests, mapId, level, query, activeOnly, activeIds])
@@ -493,7 +510,7 @@ export function PlannerTab({
   }, [selected])
 
   if (questsState.status === 'loading') {
-    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중… (최초 1회, 약 7초)" />
+    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중…" />
   }
   if (questsState.status === 'error') {
     return <ErrorState message={questsState.message} onRetry={questsState.reload} />
@@ -501,15 +518,12 @@ export function PlannerTab({
 
   return (
     <div>
-      <p className="hint">
-        맵을 고르고 이번 레이드에 밀 퀘스트를 체크 — 우측(모바일은 상단) 레이드
-        가방만 보고 짐을 싸면 됩니다. 선택은 맵별로 이 브라우저에 저장.
-      </p>
       <div className="planner-maps">
         {mapStats.map((m) => (
           <button
             key={m.id}
             className={`planner-map${m.id === mapId ? ' active' : ''}`}
+            aria-pressed={m.id === mapId}
             onClick={() => setMapId(m.id === mapId ? null : m.id)}
           >
             {m.name}
@@ -522,7 +536,9 @@ export function PlannerTab({
       </div>
 
       {!selectedMap && (
-        <p className="hint">↑ 맵을 선택하세요 — 숫자는 그 맵에 목표가 있는 퀘스트 수</p>
+        <p className="hint">
+          이번에 갈 맵을 고르세요. 숫자는 그 맵에서 할 수 있는 퀘스트 수입니다.
+        </p>
       )}
 
       {selectedMap && (
@@ -530,9 +546,10 @@ export function PlannerTab({
           <div className="toolbar">
             <button
               className={`btn-ext${showMap ? ' active' : ''}`}
-              onClick={() => setShowMap((v) => !v)}
+              onClick={() => setShowMap(!showMap)}
+              aria-pressed={showMap}
             >
-              🗺️ 맵 보기 {showMap ? '끄기' : ''}
+              🗺️ 지도 {showMap ? '접기' : '보기'}
             </button>
             {showMap && mapMeta && (
               <button
@@ -540,18 +557,17 @@ export function PlannerTab({
                 onClick={() => setShowExtracts(!showExtracts)}
                 title="탈출구 위치를 맵에 표시 (진영별 색)"
               >
-                🚪 탈출구 {showExtracts ? '끄기' : ''}
+                🚪 탈출구 {showExtracts ? '숨기기' : '표시'}
               </button>
             )}
             {showMap && metaState.status === 'ready' && !mapMeta && (
               <span className="hint" style={{ margin: 0 }}>
-                이 맵은 수록 지도가 없습니다 (신맵·연구소·미궁) — 가방 패널의
-                tarkov.dev 맵 링크를 이용하세요
+                이 맵의 지도는 아직 없습니다. 레이드 가방의 tarkov.dev 링크에서 볼 수 있습니다.
               </span>
             )}
           </div>
           {showMap && metaState.status === 'loading' && (
-            <p className="hint">맵 메타 불러오는 중…</p>
+            <p className="hint">지도 불러오는 중…</p>
           )}
           {showMap && mapMeta && (
             <>
@@ -572,8 +588,7 @@ export function PlannerTab({
               )}
               {showExtracts && extractData.noPos > 0 && (
                 <p className="hint planner-extract-note">
-                  🚪 좌표 없는 탈출구 {extractData.noPos}개는 맵에 못 찍습니다 (API에 위치
-                  없음)
+                  위치 정보가 없는 탈출구 {extractData.noPos}개는 지도에 표시되지 않습니다.
                 </p>
               )}
               <MapViewer
@@ -589,8 +604,7 @@ export function PlannerTab({
               {noCoordObjectives.length > 0 && (
                 <details className="planner-nocoord">
                   <summary>
-                    좌표 미제공 목표 {noCoordObjectives.length}개 — 마커로 못
-                    찍는 목표 (API에 좌표 없음)
+                    위치 정보가 없어 지도에 표시되지 않는 목표 {noCoordObjectives.length}개
                   </summary>
                   <ul className="planner-lines">
                     {noCoordObjectives.map(({ quest, o }) => (
@@ -617,7 +631,8 @@ export function PlannerTab({
               <input
                 className="search-input"
                 type="search"
-                placeholder="퀘스트 이름 검색 (한국어/영어)"
+                placeholder="퀘스트 이름 (한국어·영어)"
+                aria-label="퀘스트 이름 검색"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -627,6 +642,7 @@ export function PlannerTab({
                 min="1"
                 max="79"
                 placeholder="내 레벨"
+                aria-label="내 레벨"
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
               />

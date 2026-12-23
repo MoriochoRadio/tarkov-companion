@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchQuests, type Quest } from '../api/quests'
 import { fetchAllItems, type TarkovItem } from '../api/tarkov'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import { formatRub } from '../lib/format'
+import { levelRank } from '../lib/questGate'
+import { makeSearchKey, matchesTokens, matchRank, parseQuery } from '../lib/searchText'
 
 const MAX_PER_KIND = 6
 
@@ -35,6 +38,8 @@ export function CommandPalette({
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef, true)
 
   useEffect(() => {
     let on = true
@@ -50,31 +55,28 @@ export function CommandPalette({
     }
   }, [])
 
-  const q = query.trim().toLowerCase()
+  const typed = useDeferredValue(query)
+  const tokens = useMemo(() => parseQuery(typed), [typed])
+  const length = tokens.join('').length
 
   const results = useMemo<Entry[]>(() => {
     const out: Entry[] = []
     for (const t of tabs) {
-      if (!q || t.label.toLowerCase().includes(q)) {
-        out.push({ kind: 'tab', id: t.key, label: t.label, sub: '탭 이동' })
+      if (matchesTokens(makeSearchKey(t.label), tokens)) {
+        out.push({ kind: 'tab', id: t.key, label: t.label, sub: '화면' })
       }
     }
-    if (q.length >= 2) {
+    if (length >= 2) {
       // 배열 앞에서 6개만 자르면 정확히 일치하는 항목이 뒤에 묻힘 →
-      // 전체 매칭을 모아 "이름이 q로 시작" 우선으로 정렬한 뒤 6개만
+      // 전체 매칭을 모아 이름이 가까운 순으로 정렬한 뒤 6개만
       if (items) {
-        const matched = items.filter(
-          (i) =>
-            i.name.toLowerCase().includes(q) ||
-            i.shortName.toLowerCase().includes(q),
-        )
-        const prefix = (i: TarkovItem) =>
-          i.name.toLowerCase().startsWith(q) || i.shortName.toLowerCase().startsWith(q)
-            ? 0
-            : 1
-        matched.sort(
-          (a, b) => prefix(a) - prefix(b) || (b.avg24hPrice ?? 0) - (a.avg24hPrice ?? 0),
-        )
+        const matched = items
+          .filter((i) => matchesTokens(i.searchKey, tokens))
+          .sort(
+            (a, b) =>
+              matchRank(a.searchKey, tokens) - matchRank(b.searchKey, tokens) ||
+              (b.avg24hPrice ?? 0) - (a.avg24hPrice ?? 0),
+          )
         for (const i of matched.slice(0, MAX_PER_KIND)) {
           out.push({
             kind: 'item',
@@ -86,25 +88,28 @@ export function CommandPalette({
         }
       }
       if (quests) {
-        const matched = quests.filter((quest) => quest.searchKey.includes(q))
-        const prefix = (quest: Quest) => (quest.searchKey.startsWith(q) ? 0 : 1)
-        matched.sort(
-          (a, b) => prefix(a) - prefix(b) || a.minPlayerLevel - b.minPlayerLevel,
-        )
+        const matched = quests
+          .filter((quest) => matchesTokens(quest.searchKey, tokens))
+          .sort(
+            (a, b) =>
+              matchRank(a.searchKey, tokens) - matchRank(b.searchKey, tokens) ||
+              levelRank(a) - levelRank(b),
+          )
         for (const quest of matched.slice(0, MAX_PER_KIND)) {
           out.push({
             kind: 'quest',
             id: quest.id,
             label: quest.displayName,
-            sub: `퀘스트 · ${quest.trader.name}${quest.minPlayerLevel > 0 ? ` · 레벨 ${quest.minPlayerLevel}+` : ''}`,
+            sub: `퀘스트 · ${quest.trader.name}${quest.minPlayerLevel > 0 ? ` · 레벨 ${quest.minPlayerLevel}` : ''}`,
           })
         }
       }
     }
     return out
-  }, [tabs, q, items, quests])
+  }, [tabs, tokens, length, items, quests])
 
-  // 결과가 바뀌면 커서를 범위 안으로
+  // 검색어가 바뀌면 맨 위(가장 가까운 것)부터 — 데이터가 늦게 와도 커서는 범위 안으로
+  useEffect(() => setCursor(0), [typed])
   useEffect(() => {
     setCursor((c) => Math.min(c, Math.max(0, results.length - 1)))
   }, [results])
@@ -124,6 +129,9 @@ export function CommandPalette({
       e.preventDefault()
       setCursor((c) => Math.max(c - 1, 0))
     } else if (e.key === 'Enter') {
+      // 닫히면서 포커스가 검색 버튼으로 돌아가는데, 같은 Enter가 그 버튼까지 눌러
+      // 창이 다시 열리는 것을 막는다
+      e.preventDefault()
       if (results[cursor]) run(results[cursor])
     } else if (e.key === 'Escape') {
       onClose()
@@ -137,13 +145,15 @@ export function CommandPalette({
       ?.scrollIntoView({ block: 'nearest' })
   }, [cursor])
 
-  const loading = q.length >= 2 && (!items || !quests)
+  const loading = length >= 2 && (!items || !quests)
 
   return (
     <div className="palette-overlay" onClick={onClose} role="presentation">
       <div
         className="palette"
+        ref={dialogRef}
         role="dialog"
+        aria-modal="true"
         aria-label="빠른 검색"
         onClick={(e) => e.stopPropagation()}
       >
@@ -151,15 +161,22 @@ export function CommandPalette({
           ref={inputRef}
           className="palette-input"
           type="search"
-          placeholder="탭 이름, 아이템, 퀘스트 검색… (↑↓ 이동, Enter 선택)"
+          placeholder="아이템, 퀘스트, 탭 이름"
+          role="combobox"
+          aria-label="빠른 검색"
+          aria-expanded
+          aria-controls="palette-list"
+          aria-activedescendant={results[cursor] ? `palette-opt-${cursor}` : undefined}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
         />
-        <ul className="palette-list" ref={listRef} role="listbox">
+        <ul className="palette-list" id="palette-list" ref={listRef} role="listbox">
           {results.map((r, i) => (
-            <li key={`${r.kind}-${r.id}`}>
+            <li key={`${r.kind}-${r.id}`} role="presentation">
               <button
+                id={`palette-opt-${i}`}
+                tabIndex={-1}
                 className={`palette-row${i === cursor ? ' active' : ''}`}
                 role="option"
                 aria-selected={i === cursor}
@@ -179,10 +196,10 @@ export function CommandPalette({
             </li>
           ))}
           {loading && <li className="palette-note dim">아이템·퀘스트 데이터 불러오는 중…</li>}
-          {!loading && q.length >= 2 && results.length === 0 && (
-            <li className="palette-note dim">검색 결과 없음</li>
+          {!loading && length >= 2 && results.length === 0 && (
+            <li className="palette-note dim">맞는 결과가 없습니다</li>
           )}
-          {q.length > 0 && q.length < 2 && (
+          {length === 1 && (
             <li className="palette-note dim">아이템·퀘스트는 2글자부터 검색됩니다</li>
           )}
         </ul>

@@ -2,7 +2,7 @@
 // 받고, 아이템 이름·아이콘·시세는 기존 전체 아이템 캐시(fetchAllItems)와 조인한다.
 // crafts/barters 데이터셋은 id 참조뿐이라 가볍고(수십 KB) 로케일 사전도 없다 →
 // 스테이션·트레이더 이름은 hideout/traders 데이터셋에서 가져온다
-import { loadDataset, loadTraders, trKo, type Dataset } from './jsonApi'
+import { loadDataset, loadTraders, trKo, type Dataset, onDataReset } from './jsonApi'
 
 export interface ProfitIO {
   id: string
@@ -65,6 +65,9 @@ const mapIO = (list: RawIO[]): ProfitIO[] =>
   }))
 
 let cache: Promise<{ crafts: CraftInfo[]; barters: BarterInfo[] }> | null = null
+onDataReset(() => {
+  cache = null
+})
 
 export function fetchProfitData(): Promise<{
   crafts: CraftInfo[]

@@ -10,6 +10,8 @@ import { useAsyncData } from '../hooks/useAsyncData'
 import { formatRub } from '../lib/format'
 import { BuildsView } from './BuildsView'
 import { ErrorState, TableSkeleton } from './Skeleton'
+import { matchesTokens, parseQuery } from '../lib/searchText'
+import { useSticky } from '../hooks/useSticky'
 
 type SortKey = 'ergo' | 'recoil' | 'price'
 
@@ -77,7 +79,7 @@ function PartRow({
             </>
           ) : (
             <span className="dim">
-              {maxLevel != null ? `LL${maxLevel} 구매 불가` : '트레이더 판매 없음'}
+              {maxLevel != null ? `LL${maxLevel} 구매 불가` : '상인 판매 없음'}
             </span>
           )}
           {part.fleaPrice != null && part.fleaPrice > 0 && (
@@ -199,9 +201,9 @@ function WeaponPicker({ onPick }: { onPick: (w: WeaponSummary) => void }) {
 
   const weapons = useMemo(() => {
     if (state.status !== 'ready') return []
-    const q = query.trim().toLowerCase()
+    const tokens = parseQuery(query)
     return state.data
-      .filter((w) => !q || w.searchKey.includes(q))
+      .filter((w) => matchesTokens(w.searchKey, tokens))
       .sort((a, b) => collator.compare(a.nameKo, b.nameKo))
   }, [state, query])
 
@@ -218,13 +220,14 @@ function WeaponPicker({ onPick }: { onPick: (w: WeaponSummary) => void }) {
         <input
           className="search-input"
           type="search"
-          placeholder="무기 이름 검색 (한국어/영어)"
+          placeholder="무기 이름 (한국어·영어)"
+          aria-label="무기 이름 검색"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
       <p className="hint">
-        무기를 고르면 슬롯별 호환 부품을 보여줍니다 · {weapons.length}정
+        무기 {weapons.length}정. 고르면 자리별로 맞는 부품이 나옵니다.
       </p>
       <ul className="weapon-grid">
         {weapons.map((w) => (
@@ -256,7 +259,7 @@ function PartsBrowser() {
   // 빈 스택 = 무기 선택 화면, 그 외 = 스택 마지막 아이템의 슬롯 브라우저
   const [stack, setStack] = useState<Crumb[]>([])
   const [levelText, setLevelText] = useState('')
-  const [sortKey, setSortKey] = useState<SortKey>('ergo')
+  const [sortKey, setSortKey] = useSticky<SortKey>('modding-sortKey', 'ergo')
 
   const maxLevel =
     levelText && Number(levelText) >= 1 && Number(levelText) <= 4
@@ -291,27 +294,26 @@ function PartsBrowser() {
           </div>
           <div className="toolbar">
             <select
+              aria-label="상인 레벨"
               value={levelText}
               onChange={(e) => setLevelText(e.target.value)}
-              title="모든 트레이더에 같은 레벨을 적용합니다"
+              title="모든 상인에 같은 레벨을 적용합니다"
             >
-              <option value="">트레이더 레벨 전체</option>
+              <option value="">상인 레벨 전체</option>
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={n}>
-                  내 트레이더 LL{n} 이하
+                  내 상인 LL{n} 이하
                 </option>
               ))}
             </select>
-            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+            <select aria-label="정렬" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
               <option value="ergo">에르고노믹스순</option>
               <option value="recoil">반동 보정순</option>
               <option value="price">가격순</option>
             </select>
           </div>
           <p className="hint">
-            슬롯을 누르면 부품 목록 · ⚿ = 퀘스트 해금 필요 · 트레이더 레벨을
-            고르면 그 레벨에서 살 수 있는 부품만 (물물교환 제외) · “하위 슬롯”으로
-            리시버·핸드가드 안쪽 부품 탐색
+            슬롯을 누르면 맞는 부품이 나옵니다. ⚿는 퀘스트로 풀리는 부품입니다.
           </p>
           <SlotBrowser
             itemId={current.id}
@@ -331,7 +333,7 @@ function PartsBrowser() {
 
 export function ModdingTab({ onItem }: { onItem?: (name: string) => void }) {
   // 친구 피드백: 부품 백과보다 "레벨별 추천 빌드"가 먼저 — 브라우저는 토글로 강등
-  const [mode, setMode] = useState<'builds' | 'browser'>('builds')
+  const [mode, setMode] = useSticky<'builds' | 'browser'>('modding-mode', 'builds')
 
   return (
     <div>
@@ -351,7 +353,7 @@ export function ModdingTab({ onItem }: { onItem?: (name: string) => void }) {
           </button>
         </nav>
         <p className="hint mod-builder-link">
-          풀 빌드 시뮬레이션(호환 검증·스탯 합산)은{' '}
+          부품을 끼워 보며 수치까지 계산하려면{' '}
           <a
             className="source-link"
             href="https://tarkov.dev/gun-builder"
@@ -360,7 +362,7 @@ export function ModdingTab({ onItem }: { onItem?: (name: string) => void }) {
           >
             tarkov.dev 빌더 ↗
           </a>
-          에서
+          를 쓰세요.
         </p>
       </div>
       {mode === 'builds' ? <BuildsView onItem={onItem} /> : <PartsBrowser />}

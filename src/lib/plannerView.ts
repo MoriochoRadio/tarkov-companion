@@ -1,4 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
+import { modeKey } from './gameMode'
 
 // 맵 플래너 "보기 상태" 저장소 (Phase 34) — 마커 표시/완료를 맵별로 기억.
 // plannerPicks.ts와 같은 패턴(useSyncExternalStore + localStorage). 픽(tc:planner-picks)·
@@ -57,8 +58,8 @@ function makeMapStore(key: string) {
   }
 }
 
-const hiddenStore = makeMapStore('tc:planner-hidden')
-const doneStore = makeMapStore('tc:planner-done')
+const hiddenStore = makeMapStore(modeKey('tc:planner-hidden'))
+const doneStore = makeMapStore(modeKey('tc:planner-done'))
 
 export function usePlannerHidden(): {
   hidden: Readonly<Record<string, readonly string[]>>

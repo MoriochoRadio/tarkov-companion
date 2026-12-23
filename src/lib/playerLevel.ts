@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
+import { modeKey } from './gameMode'
 
 // "내 레벨" — 퀘스트 탭과 준비물 탭이 공유하는 단일 값.
 // 탭마다 따로 입력하게 하지 않으려고 localStorage에 저장해 어디서 바꿔도 동기화.
 // 빈 문자열 = 미입력(레벨 필터 끔)
 
-const KEY = 'tc:my-level'
+const KEY = modeKey('tc:my-level')
 
 let value = ''
 try {

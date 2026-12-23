@@ -4,7 +4,11 @@ import { fetchAllItems, type TarkovItem } from '../api/tarkov'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { DONE_QUESTS_KEY, useIdSet } from '../lib/favorites'
 import { DoneButton } from './DoneButton'
+import { makeSearchKey, matchesTokens, parseQuery } from '../lib/searchText'
 import { ErrorState, TableSkeleton } from './Skeleton'
+import { useSticky } from '../hooks/useSticky'
+import { navigate, useRoute } from '../lib/router'
+import { BackButton } from './BackButton'
 
 // 해금 탭 — "이 아이템 언제 살 수 있어?"의 역방향 답.
 // tasks의 finishRewards.offerUnlock(실측 228개 오퍼)을 아이템 기준으로 뒤집어
@@ -63,8 +67,13 @@ function ChainList({
     <div className="unlock-chain">
       <p className="hint">
         선행 포함 총 {chain.length}개 퀘스트 · 완료{' '}
-        <span className="num">{doneCount}</span>/{chain.length} · 체인 최고 요구 레벨{' '}
-        <span className="num">{maxLevel > 0 ? maxLevel : '없음'}</span> · ○를 눌러 완료 체크, 이름을 누르면 상세
+        <span className="num">{doneCount}</span>/{chain.length}{" "}
+        {maxLevel > 0 && (
+          <>
+            {' '}
+            · 가장 높은 요구 레벨 <span className="num">{maxLevel}</span>
+          </>
+        )}
       </p>
       <ol className="unlock-chain-list">
         {chain.map((q, i) => {
@@ -98,26 +107,22 @@ function UnlockDetail({
   entry,
   byId,
   onQuest,
-  onBack,
 }: {
   entry: UnlockItem
   byId: Map<string, Quest>
   onQuest?: (id: string) => void
-  onBack: () => void
 }) {
   return (
     <div>
       <div className="toolbar">
-        <button className="quest-back" onClick={onBack}>
-          ← 목록으로
-        </button>
+        <BackButton tab="unlocks" label="해금 목록" />
       </div>
       <header className="unlock-hero">
         {entry.item.iconLink && (
           <img src={entry.item.iconLink} alt="" width={64} height={64} />
         )}
         <div>
-          <p className="quest-hero-meta">트레이더 오퍼 해금 아이템</p>
+          <p className="quest-hero-meta">퀘스트를 깨면 상인이 파는 아이템</p>
           <h2 className="quest-title">
             {biName(entry.item.nameKo, entry.item.nameEn)}
           </h2>
@@ -131,9 +136,9 @@ function UnlockDetail({
           </h2>
           <p className="hint">
             {s.quest.minPlayerLevel > 0
-              ? `퀘스트 요구 레벨 ${s.quest.minPlayerLevel}`
-              : '퀘스트 레벨 제한 없음'}{' '}
-            · {s.quest.trader.name}
+              ? `퀘스트 요구 레벨 ${s.quest.minPlayerLevel} · `
+              : ''}
+            {s.quest.trader.name}
             {s.quest.kappaRequired && <span className="badge-kappa">κ</span>}
           </p>
           <ChainList unlocking={s.quest} byId={byId} onQuest={onQuest} />
@@ -143,10 +148,16 @@ function UnlockDetail({
   )
 }
 
-export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
+export function UnlocksTab({
+  onQuest,
+  onItem,
+}: {
+  onQuest?: (id: string) => void
+  onItem?: (name: string) => void
+}) {
   const state = useAsyncData(fetchQuests)
-  const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [query, setQuery] = useSticky<string>('unlocks-query', '')
+  const selectedId = useRoute().id
   const [visible, setVisible] = useState(FIRST_PAINT_TILES)
   // 해금 아이템이 아닌 검색어 판별용 — 검색 결과가 비었을 때만 lazy 로드
   const [allItems, setAllItems] = useState<TarkovItem[] | null>(null)
@@ -163,7 +174,7 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
         if (!entry) {
           entry = {
             item: o.item,
-            searchKey: `${o.item.nameKo} ${o.item.nameEn}`.toLowerCase(),
+            searchKey: makeSearchKey(o.item.nameKo, o.item.nameEn),
             sources: [],
           }
           map.set(o.item.id, entry)
@@ -185,14 +196,14 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.status])
 
-  const q = query.trim().toLowerCase()
+  const tokens = useMemo(() => parseQuery(query), [query])
   const filtered = useMemo(
-    () => (q ? unlockItems.filter((e) => e.searchKey.includes(q)) : unlockItems),
-    [unlockItems, q],
+    () => unlockItems.filter((e) => matchesTokens(e.searchKey, tokens)),
+    [unlockItems, tokens],
   )
 
   // 해금 목록에 없는 검색어 → 전체 아이템과 대조해 "해금 불필요" 안내
-  const wantFallback = q.length >= 2 && filtered.length === 0
+  const wantFallback = tokens.join('').length >= 2 && filtered.length === 0
   useEffect(() => {
     if (!wantFallback || allItems) return
     let on = true
@@ -206,16 +217,12 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
   const fallbackMatches = useMemo(() => {
     if (!wantFallback || !allItems) return []
     return allItems
-      .filter(
-        (i) =>
-          i.name.toLowerCase().includes(q) ||
-          i.shortName.toLowerCase().includes(q),
-      )
+      .filter((i) => matchesTokens(i.searchKey, tokens))
       .slice(0, 8)
-  }, [wantFallback, allItems, q])
+  }, [wantFallback, allItems, tokens])
 
   if (state.status === 'loading') {
-    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중… (최초 1회, 약 7초)" />
+    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중…" />
   }
   if (state.status === 'error') {
     return <ErrorState message={state.message} onRetry={state.reload} />
@@ -230,7 +237,6 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
         entry={selected}
         byId={byId}
         onQuest={onQuest}
-        onBack={() => setSelectedId(null)}
       />
     )
   }
@@ -243,14 +249,14 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
         <input
           className="search-input"
           type="search"
-          placeholder="아이템 이름 검색 (한국어/영어) — 예: M995, 도트사이트"
+          placeholder="아이템 이름 (예: M995, 도트 사이트)"
+          aria-label="해금 아이템 검색"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
       <p className="hint">
-        퀘스트를 깨야 트레이더 상점에 풀리는 아이템 {unlockItems.length}종 —
-        아이템을 누르면 해금 퀘스트와 선행 체인이 순서대로 나옵니다
+        퀘스트를 깨야 상인이 파는 아이템 {unlockItems.length}종. 누르면 깨야 할 퀘스트가 순서대로 나옵니다.
       </p>
       {filtered.length > 0 && (
         <ul className="unlock-grid">
@@ -258,7 +264,7 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
             <li key={e.item.id}>
               <button
                 className="unlock-card"
-                onClick={() => setSelectedId(e.item.id)}
+                onClick={() => navigate({ tab: 'unlocks', id: e.item.id })}
               >
                 {e.item.iconLink && (
                   <img src={e.item.iconLink} alt="" loading="lazy" width={40} height={40} />
@@ -280,26 +286,25 @@ export function UnlocksTab({ onQuest }: { onQuest?: (id: string) => void }) {
           {fallbackMatches.length > 0 ? (
             <>
               <p className="hint">
-                ✅ 검색된 아이템은 퀘스트로 해금되는 오퍼가 없습니다 — 트레이더
-                기본 오퍼 또는 플리마켓에서 바로 구매 가능한 경우가 대부분입니다
-                (일부는 바터/제작 전용일 수 있음):
+                아래 아이템은 퀘스트로 풀리는 물건이 아닙니다. 어디서 구하는지는 아이템 검색에서
+                확인할 수 있습니다.
               </p>
               <ul className="unlock-grid">
                 {fallbackMatches.map((i) => (
                   <li key={i.id}>
-                    <span className="unlock-card unlock-card-static">
+                    <button className="unlock-card" onClick={() => onItem?.(i.name)}>
                       {i.iconLink && (
                         <img src={i.iconLink} alt="" loading="lazy" width={40} height={40} />
                       )}
                       <span className="unlock-card-name">{i.name}</span>
-                      <span className="unlock-card-meta dim">해금 불필요</span>
-                    </span>
+                      <span className="unlock-card-meta dim">해금 불필요 · 구하는 곳 보기</span>
+                    </button>
                   </li>
                 ))}
               </ul>
             </>
           ) : allItems ? (
-            <p className="hint">검색 결과 없음 — 다른 이름으로 검색해 보세요</p>
+            <p className="hint">검색 결과가 없습니다.</p>
           ) : (
             <p className="hint">전체 아이템과 대조하는 중…</p>
           )}

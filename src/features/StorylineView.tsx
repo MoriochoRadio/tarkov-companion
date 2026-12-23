@@ -141,7 +141,7 @@ function ChapterDetail({
           ))}
         </ul>
         <p className="hint" style={{ margin: '6px 0 0' }}>
-          영어 원문은 각 줄에 마우스를 올리면 표시 · 챕터명·목표 한국어는 비공식 번역
+          챕터 이름과 목표의 한국어는 비공식 번역입니다.
         </p>
       </section>
 
@@ -150,11 +150,11 @@ function ChapterDetail({
       )}
       {guideState.status === 'ready' && guideState.data === 'pending' && (
         <p className="hint">
-          📖 이 챕터의 한국어 공략은 자동 번역 생성 중입니다 — 그동안은{' '}
+          📖 이 챕터의 한국어 공략은 아직 없습니다.{' '}
           <a className="source-link" href={chapter.wikiUrl} target="_blank" rel="noreferrer">
             위키 원문 ↗
           </a>
-          을 참고하세요.
+          을 봐 주세요.
         </p>
       )}
       {guide && (
@@ -193,8 +193,8 @@ function ChapterDetail({
             <a className="source-link" href={guide.sourceUrl} target="_blank" rel="noreferrer">
               EFT 위키 ({guide.license}) ↗
             </a>{' '}
-            · 이미지: EFT 위키 · AI 번역({guide.generatedAt.slice(0, 10)}) — 부정확할
-            수 있으니 이상하면 원문 확인 권장
+            · 이미지: EFT 위키 · AI 번역({guide.generatedAt.slice(0, 10)}) · 틀릴 수
+            있으니 중요한 내용은 원문을 확인하세요
           </p>
         </section>
       )}
@@ -294,13 +294,11 @@ export function StorylineView() {
   return (
     <div>
       <p className="hint">
-        1.0의 메인 스토리는 트레이더 의뢰와 별개인 <strong>스토리 챕터</strong>로
-        진행됩니다 — 마지막 챕터에서 4가지 엔딩으로 타르코프 탈출 · 챕터를 열면
-        목표 전체와 한국어 공략(위치 사진 포함) · 진행:{' '}
+        상인 퀘스트와 별개인 메인 스토리입니다. 마지막 챕터에서 엔딩이 넷으로 갈립니다. 진행:{' '}
         <span className="num">
           {doneCount}/{chapters.length}
         </span>{' '}
-        챕터 · 출처: EFT 위키 (CC BY-SA, {generated} 기준)
+        · 출처: EFT 위키 (CC BY-SA, {generated} 기준)
       </p>
       <ol className="story-list">
         {chapters.map((c, i) => (

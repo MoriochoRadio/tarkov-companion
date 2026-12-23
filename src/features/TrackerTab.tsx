@@ -232,9 +232,8 @@ function StoryPanel() {
   return (
     <div>
       <p className="hint">
-        1.0 메인 스토리 챕터 — 진행 순서대로. 챕터의 제출 아이템은 tarkov.dev
-        API에 없어(위키 기반 수동 데이터만 존재) 정크박스 집계 대상이 아닙니다.
-        공략·완료 체크는 퀘스트 탭 → 스토리라인에서.
+        메인 스토리 챕터를 진행 순서대로 늘어놓았습니다. 챕터에 내는 아이템은 데이터에 없어
+        정크박스에 세지 않습니다. 공략은 퀘스트 → 스토리라인에 있습니다.
       </p>
       <ol className="tk-story-list">
         {state.data.chapters.map((c) => (
@@ -329,7 +328,7 @@ function QuestTracker() {
   }, [selected])
 
   if (state.status === 'loading') {
-    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중… (최초 1회, 약 7초)" />
+    return <TableSkeleton rows={8} label="퀘스트 데이터 불러오는 중…" />
   }
   if (state.status === 'error') {
     return <ErrorState message={state.message} onRetry={state.reload} />
@@ -343,7 +342,7 @@ function QuestTracker() {
           type="number"
           min="1"
           max="79"
-          placeholder="내 레벨"
+          placeholder="내 레벨" aria-label="내 레벨"
           value={level}
           onChange={(e) => setLevel(e.target.value)}
         />
@@ -365,11 +364,8 @@ function QuestTracker() {
         </label>
       </div>
       <p className="hint">
-        상인을 고르고 퀘스트의 아이템을 클릭하면 모은 개수 +1 — 우측 정크박스의
-        남은 수량이 바로 줄어듭니다. 잘못 눌렀으면 칩 오른쪽 −로 바로 되돌리세요.
-        보유 개수는 준비물 탭 +/−와 같은 저장소
-        (계정 전체 기준) — 상인별 남은 수량은 보유분을 그 상인에 모두 쓴다고
-        가정한 표시입니다.
+        상인을 고르고 아이템을 누르면 모은 개수가 1 늘고 정크박스에서 빠집니다. 잘못 눌렀으면
+        − 로 되돌리세요.
       </p>
 
       {/* 상인 선택 줄 — 스토리라인은 맨 끝 (챕터 순서 보기) */}
@@ -416,9 +412,9 @@ function QuestTracker() {
               {selected.quests.slice(0, qVisible).map(({ quest, needs }) => (
                 <li key={quest.id} className="tk-quest">
                   <p className="tk-quest-head">
-                    <span className="dim num">
-                      {quest.minPlayerLevel > 0 ? `Lv ${quest.minPlayerLevel}` : 'Lv —'}
-                    </span>
+                    {quest.minPlayerLevel > 0 && (
+                      <span className="dim num">Lv {quest.minPlayerLevel}</span>
+                    )}
                     <span className="tk-quest-name">{quest.displayName}</span>
                     {quest.kappaRequired && <span className="badge-kappa">κ</span>}
                   </p>
@@ -694,10 +690,8 @@ function HideoutTracker() {
         </label>
       </div>
       <p className="hint">
-        선행 관계 조직도 — 위에서 아래로 갈수록 늦게 풀리는 스테이션, 선택하면
-        그 스테이션과 닿은 연결선이 강조됩니다. 스테이션을 눌러 레벨별 필요
-        아이템을 클릭하면 우측 정크박스에서 차감 · “지었음” 레벨 몫은 집계에서
-        자동 제외 (준비물 탭과 같은 저장소)
+        아래로 갈수록 늦게 풀리는 스테이션입니다. 스테이션을 누르면 레벨별 필요 아이템이
+        나오고, 아이템을 누르면 정크박스에서 빠집니다.
       </p>
       <div className="tracker-split">
         <div className="tracker-left">

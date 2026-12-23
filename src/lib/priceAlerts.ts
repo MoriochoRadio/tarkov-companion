@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { modeKey } from './gameMode'
 
 // 즐겨찾기 가격 알림 — itemId → { 방향, 목표가, 발동 시각 }.
 // 서버가 없으므로 "사이트가 열려 있는 동안" lib/alertPoller.ts가 주기 확인.
@@ -11,7 +12,7 @@ export interface PriceAlert {
   fired?: number // epoch ms — 있으면 이미 발동됨
 }
 
-const KEY = 'tc:price-alerts'
+const KEY = modeKey('tc:price-alerts')
 
 let alerts: Readonly<Record<string, PriceAlert>> = {}
 try {

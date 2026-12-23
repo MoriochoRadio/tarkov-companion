@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { FirOps } from './FirOps'
 import { HideoutView } from './HideoutView'
 import { PrepChecklist } from './PrepTab'
 import { QuestNeedsView } from './QuestNeedsView'
 import { TrackerTab } from './TrackerTab'
+import { useSticky } from '../hooks/useSticky'
 
 // "내 진행" 탭 (Phase 38) — 퀘스트·은신처 진척과 그에 필요한 아이템을 한 곳에서.
 // 기존엔 FIR 탭이 2단 모드(통합 운영/준비물 목록/트래커) + 준비물 안에 또 3모드라
@@ -29,7 +29,7 @@ export function FirTab({
   onQuest?: (id: string) => void // 필요템 출처 퀘스트 → 퀘스트 상세 딥링크
   onProfit?: (id: string) => void // 필요템 → 돈벌이(제작·바터) 딥링크 (Phase 41)
 }) {
-  const [view, setView] = useState<FirView>('list')
+  const [view, setView] = useSticky<FirView>('fir-view', 'list')
   return (
     <div>
       <div className="toolbar">

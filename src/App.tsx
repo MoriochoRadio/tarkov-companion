@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -8,25 +10,50 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { AmbientBackground, pulseAmbient } from './features/AmbientBackground'
-import { AmmoTab } from './features/AmmoTab'
 import { BriefingTab } from './features/BriefingTab'
 import { CommandPalette } from './features/CommandPalette'
 import { DataManager } from './features/DataManager'
-import { FirTab } from './features/FirTab'
-import { Hero } from './features/Hero'
-import { MapsTab } from './features/MapsTab'
-import { ModdingTab } from './features/ModdingTab'
-import { MoversTab } from './features/MoversTab'
-import { PlannerTab } from './features/PlannerTab'
-import { ProfitTab } from './features/ProfitTab'
-import { QuestsTab } from './features/QuestsTab'
-import { SearchTab } from './features/SearchTab'
+import { DataNotice } from './features/DataNotice'
+import { ModeNotice, ModeSelect } from './features/ModeSelect'
+import { TableSkeleton } from './features/Skeleton'
 import { TickerBar } from './features/TickerBar'
-import { UnlocksTab } from './features/UnlocksTab'
-import { ValueTab } from './features/ValueTab'
 import { startAlertPoller } from './lib/alertPoller'
-import { setPendingProfit, setPendingQuest, setPendingSearch } from './lib/searchSeed'
+import { getRoute, navigate, useRoute } from './lib/router'
 import { installSpotlight } from './lib/spotlight'
+
+// 첫 화면(브리핑) 말고는 필요할 때 받는다 — 첫 로드의 JS를 줄이려고.
+// 화면이 뜬 뒤 한가할 때 나머지를 미리 받아 두므로(preloadTabs) 탭 전환은 바로 된다
+const loaders = {
+  quests: () => import('./features/QuestsTab').then((m) => ({ default: m.QuestsTab })),
+  fir: () => import('./features/FirTab').then((m) => ({ default: m.FirTab })),
+  planner: () => import('./features/PlannerTab').then((m) => ({ default: m.PlannerTab })),
+  unlocks: () => import('./features/UnlocksTab').then((m) => ({ default: m.UnlocksTab })),
+  search: () => import('./features/SearchTab').then((m) => ({ default: m.SearchTab })),
+  value: () => import('./features/ValueTab').then((m) => ({ default: m.ValueTab })),
+  movers: () => import('./features/MoversTab').then((m) => ({ default: m.MoversTab })),
+  profit: () => import('./features/ProfitTab').then((m) => ({ default: m.ProfitTab })),
+  ammo: () => import('./features/AmmoTab').then((m) => ({ default: m.AmmoTab })),
+  modding: () => import('./features/ModdingTab').then((m) => ({ default: m.ModdingTab })),
+  maps: () => import('./features/MapsTab').then((m) => ({ default: m.MapsTab })),
+}
+
+const QuestsTab = lazy(loaders.quests)
+const FirTab = lazy(loaders.fir)
+const PlannerTab = lazy(loaders.planner)
+const UnlocksTab = lazy(loaders.unlocks)
+const SearchTab = lazy(loaders.search)
+const ValueTab = lazy(loaders.value)
+const MoversTab = lazy(loaders.movers)
+const ProfitTab = lazy(loaders.profit)
+const AmmoTab = lazy(loaders.ammo)
+const ModdingTab = lazy(loaders.modding)
+const MapsTab = lazy(loaders.maps)
+// 처음 온 사람만 보는 화면이라 따로 뗀다
+const Hero = lazy(() => import('./features/Hero').then((m) => ({ default: m.Hero })))
+
+const preloadTabs = () => {
+  for (const load of Object.values(loaders)) void load().catch(() => {})
+}
 
 // eyebrow: 마스트헤드 위에 얹는 영문 모노 라벨 — 잡지 코너명처럼.
 // 순서는 그룹 내비(GROUPS) 순서와 맞춤 — 마스트헤드 번호가 그룹 흐름대로 매겨지게
@@ -127,6 +154,8 @@ function Masthead({ tab, index }: { tab: (typeof TABS)[number]; index: number })
 
 // 히어로 인트로는 "처음 온 사람"에게만 — 매일 쓰는 사람을 방해하지 않는 게 절대 원칙
 function shouldShowHero(): boolean {
+  // 퀘스트·지도 링크를 받아 들어온 사람은 그 화면을 바로 봐야 한다
+  if (getRoute().tab) return false
   try {
     if (localStorage.getItem('tc:visited')) return false
   } catch {
@@ -137,12 +166,12 @@ function shouldShowHero(): boolean {
   return true
 }
 
+const isTab = (key: string): key is TabKey => TABS.some((t) => t.key === key)
+
 export default function App() {
-  const [active, setActive] = useState<TabKey>('briefing')
+  const route = useRoute()
+  const active: TabKey = isTab(route.tab) ? route.tab : 'briefing'
   const [showHero, setShowHero] = useState(shouldShowHero)
-  // 검색 탭에 이미 있을 때도 티커 클릭이 반영되도록 리마운트용 논스
-  const [searchNonce, setSearchNonce] = useState(0)
-  const [questNonce, setQuestNonce] = useState(0)
   // 티커(아이템 1.3MB)는 첫 페인트와 경쟁하지 않게 잠깐 늦게 켬
   const [tickerOn, setTickerOn] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -158,6 +187,12 @@ export default function App() {
 
   useEffect(() => {
     const t = setTimeout(() => setTickerOn(true), 1500)
+    return () => clearTimeout(t)
+  }, [])
+
+  // 나머지 탭 코드는 첫 화면이 자리 잡은 뒤에
+  useEffect(() => {
+    const t = setTimeout(preloadTabs, 2500)
     return () => clearTimeout(t)
   }, [])
 
@@ -187,15 +222,18 @@ export default function App() {
 
   // 그룹을 다시 눌렀을 때 마지막에 보던 서브 탭으로 복귀 (세션 한정 — 저장 안 함)
   const lastSubRef = useRef<Record<string, TabKey>>({})
+  useEffect(() => {
+    lastSubRef.current[groupOf(active).key] = active
+  }, [active])
 
-  // 탭 전환 = 장면 전환: View Transitions로 화면이 와이프되고, 배경 레이더가 1회 펄스
-  const switchTab = (key: TabKey, before?: () => void) => {
-    lastSubRef.current[groupOf(key).key] = key
-    const apply = () => {
-      before?.()
-      setActive(key)
+  // 탭 전환 = 장면 전환: View Transitions로 화면이 와이프되고, 배경 레이더가 1회 펄스.
+  // 같은 탭 안에서 상세로 들어가는 이동은 장면 전환 없이 바로 바뀐다
+  const go = (tab: TabKey, id: string | null = null, q: Record<string, string> = {}) => {
+    const apply = () => navigate({ tab, id, q })
+    if (tab === active) {
+      apply()
+      return
     }
-    if (key === active && !before) return
     pulseAmbient()
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!reduced && document.startViewTransition) {
@@ -208,25 +246,9 @@ export default function App() {
     }
   }
 
-  const pickFromTicker = (name: string) => {
-    switchTab('search', () => {
-      setPendingSearch(name)
-      setSearchNonce((n) => n + 1)
-    })
-  }
-
-  const pickQuest = (id: string) => {
-    switchTab('quests', () => {
-      setPendingQuest(id)
-      setQuestNonce((n) => n + 1)
-    })
-  }
-
-  // 필요템 → 돈벌이 탭 "이 아이템 만들기/바꾸기" (Phase 41). 다른 탭에서 오므로
-  // 'profit' 탭은 새로 마운트되어 consumePendingProfit을 읽는다 (nonce 불필요)
-  const pickProfit = (id: string) => {
-    switchTab('profit', () => setPendingProfit(id))
-  }
+  const pickItem = (name: string) => go('search', null, { q: name })
+  const pickQuest = (id: string) => go('quests', id)
+  const pickProfit = (id: string) => go('profit', null, { item: id })
 
   const activeGroup = groupOf(active)
 
@@ -247,8 +269,16 @@ export default function App() {
       ind.style.transform = `translateX(${btn.offsetLeft}px) scaleX(${btn.offsetWidth})`
     }
     place()
+    let live = true
+    // 웹 글꼴이 늦게 도착하면 탭 너비가 달라져 밑줄이 어긋난다 → 도착 뒤 다시 맞춤
+    void document.fonts?.ready.then(() => {
+      if (live) place()
+    })
     window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
+    return () => {
+      live = false
+      window.removeEventListener('resize', place)
+    }
   }, [active])
 
   const activeIndex = Math.max(
@@ -256,18 +286,39 @@ export default function App() {
     TABS.findIndex((tab) => tab.key === active),
   )
   const activeTab = TABS[activeIndex]
-  // onQuest를 일괄 전달하기 위한 캐스트 — 현재 소비자는 해금 탭뿐이고,
-  // 나머지 탭은 props를 선언하지 않아 무시함 (런타임 무해)
+  // 이동 함수를 일괄 전달하기 위한 캐스트 — 안 쓰는 탭은 props를 선언하지 않아 무시함
   const ActiveComp = activeTab.Comp as ComponentType<{
     onQuest?: (id: string) => void
     onItem?: (name: string) => void
     onProfit?: (id: string) => void
+    onTab?: (tab: string, id?: string) => void
   }>
+  // 퀘스트·지도 상세는 자기 제목이 크게 있어서 탭 제목을 또 얹지 않는다 (내용이 위로 올라옴)
+  const isDetail = route.id != null && (active === 'quests' || active === 'maps')
+
+  useEffect(() => {
+    if (isDetail) return // 상세 화면이 퀘스트·맵 이름으로 직접 정한다
+    document.title =
+      active === 'briefing' && !route.tab
+        ? 'Tarkov Companion — 타르코프 한국어 시세·퀘스트·지도'
+        : `${activeTab.label} | Tarkov Companion`
+  }, [active, activeTab.label, route.tab, isDetail])
   const tabLabel = (key: TabKey) => TABS.find((t) => t.key === key)?.label ?? key
 
   return (
     <>
-      {showHero && <Hero onEnter={enterDashboard} />}
+      <a className="skip-link" href="#main" onClick={(e) => {
+        // 해시는 화면 주소로 쓰므로 이동 대신 포커스만 옮긴다
+        e.preventDefault()
+        document.getElementById('main')?.focus()
+      }}>
+        본문으로 건너뛰기
+      </a>
+      {showHero && (
+        <Suspense fallback={<div className="hero" aria-hidden />}>
+          <Hero onEnter={enterDashboard} />
+        </Suspense>
+      )}
       {!showHero && <AmbientBackground />}
       {/* 페이지 스크롤 진행 바 — CSS scroll() 타임라인 전용, 미지원이면 안 보임 */}
       <div className="scroll-progress" aria-hidden />
@@ -276,7 +327,8 @@ export default function App() {
           <h1 className="logo">
             TARKOV<span className="logo-accent">&nbsp;COMPANION</span>
           </h1>
-          <p className="tagline">Escape From Tarkov 한국어 시세·브리핑 대시보드</p>
+          <p className="tagline">Escape From Tarkov 한국어 시세·퀘스트·지도</p>
+          <ModeSelect />
           <button
             className="palette-btn"
             onClick={() => setPaletteOpen(true)}
@@ -288,7 +340,7 @@ export default function App() {
         </header>
         {/* 로딩 전에도 같은 높이의 빈 바를 둬서 레이아웃 시프트 방지 */}
         {tickerOn ? (
-          <TickerBar onPick={pickFromTicker} />
+          <TickerBar onPick={pickItem} />
         ) : (
           <div className="ticker" aria-hidden />
         )}
@@ -301,7 +353,7 @@ export default function App() {
                   className={g.key === activeGroup.key ? 'active' : ''}
                   aria-current={g.key === activeGroup.key ? 'true' : undefined}
                   onClick={() =>
-                    switchTab(lastSubRef.current[g.key] ?? g.tabs[0])
+                    go(lastSubRef.current[g.key] ?? g.tabs[0])
                   }
                 >
                   {g.label}
@@ -327,7 +379,7 @@ export default function App() {
                     key={key}
                     className={key === active ? 'active' : ''}
                     aria-current={key === active ? 'true' : undefined}
-                    onClick={() => switchTab(key)}
+                    onClick={() => go(key)}
                   >
                     {tabLabel(key)}
                   </button>
@@ -341,23 +393,24 @@ export default function App() {
             </div>
           )}
         </div>
-        <main className="app-main">
+        <main className="app-main" id="main" tabIndex={-1}>
+          <DataNotice />
+          <ModeNotice />
           {/* key로 리마운트 → 키네틱 타이포가 탭 전환마다 재생.
               형제인 ActiveComp의 key(탭 키 그대로)와 겹치면 React 재조정이
               깨져 옛 마스트헤드가 DOM에 남음 — 반드시 접두사로 구분 */}
-          <Masthead key={`mast-${active}`} tab={activeTab} index={activeIndex} />
-          <ActiveComp
-            key={
-              active === 'search'
-                ? `search-${searchNonce}`
-                : active === 'quests'
-                  ? `quests-${questNonce}`
-                  : active
-            }
-            onQuest={pickQuest}
-            onItem={pickFromTicker}
-            onProfit={pickProfit}
-          />
+          {!isDetail && (
+            <Masthead key={`mast-${active}`} tab={activeTab} index={activeIndex} />
+          )}
+          <Suspense fallback={<TableSkeleton label="화면 불러오는 중…" />}>
+            <ActiveComp
+              key={active}
+              onQuest={pickQuest}
+              onItem={pickItem}
+              onProfit={pickProfit}
+              onTab={(tab, id) => isTab(tab) && go(tab, id ?? null)}
+            />
+          </Suspense>
         </main>
         <footer className="app-footer">
           <span>
@@ -385,8 +438,8 @@ export default function App() {
       {paletteOpen && (
         <CommandPalette
           tabs={TABS}
-          onTab={(key) => switchTab(key as TabKey)}
-          onItem={pickFromTicker}
+          onTab={(key) => go(key as TabKey)}
+          onItem={pickItem}
           onQuest={pickQuest}
           onClose={() => setPaletteOpen(false)}
         />

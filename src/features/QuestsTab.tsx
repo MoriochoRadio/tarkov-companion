@@ -13,7 +13,13 @@ import { formatNumber } from '../lib/format'
 import { usePlayerLevel } from '../lib/playerLevel'
 import { usePrepCounts } from '../lib/prepCounts'
 import { submitObjectiveItem } from '../lib/questNeeds'
-import { consumePendingQuest } from '../lib/searchSeed'
+import { useSticky } from '../hooks/useSticky'
+import { conditionLabel, conditionSummary, levelRank, questGate } from '../lib/questGate'
+import { pickForMap } from '../lib/plannerPicks'
+import { formatRoute } from '../lib/route'
+import { navigate, useRoute } from '../lib/router'
+import { matchesTokens, parseQuery } from '../lib/searchText'
+import { BackButton } from './BackButton'
 import { DoneButton } from './DoneButton'
 import { ErrorState, TableSkeleton } from './Skeleton'
 import { StarButton } from './StarButton'
@@ -57,15 +63,18 @@ function QuestDetail({
   quest,
   byId,
   onSelect,
-  onBack,
+  onTab,
 }: {
   quest: Quest
   byId: Map<string, Quest>
   onSelect: (id: string) => void
-  onBack: () => void
+  onTab?: (tab: string, id?: string) => void
 }) {
   const [zoomed, setZoomed] = useState<QuestItemRef | null>(null)
   useEscapeKey(!!zoomed, () => setZoomed(null))
+  useEffect(() => {
+    document.title = `${quest.nameKo} | Tarkov Companion`
+  }, [quest.nameKo])
   const { ids: activeIds, toggle: toggleActive } = useIdSet(ACTIVE_QUESTS_KEY)
   const { ids: doneIds, toggle: toggleDone, set: setDone } = useIdSet(DONE_QUESTS_KEY)
   const { counts, add } = usePrepCounts()
@@ -85,6 +94,13 @@ function QuestDetail({
     )
   }
 
+  const [level] = usePlayerLevel()
+  const gate = questGate(quest, doneIds, activeIds, Number(level))
+  // 목표가 여러 맵에 걸친 퀘스트도 있어 목표 쪽 맵을 모두 모은다
+  const goalMaps = [
+    ...new Map(quest.objectives.flatMap((o) => o.maps).map((m) => [m.id, m])).values(),
+  ]
+
   // "선행 모두 완료" — 이 퀘스트와 모든 전이적 선행을 완료로 (논리상 선행은 이미 깬 것).
   // 명시 버튼만 제공(행에서 자동 캐스케이드는 실수 위험). 해제는 개별 토글로.
   const markChainDone = () => {
@@ -102,9 +118,7 @@ function QuestDetail({
   return (
     <div>
       <div className="toolbar">
-        <button className="quest-back" onClick={onBack}>
-          ← 목록으로
-        </button>
+        <BackButton tab="quests" label="퀘스트 목록" />
         {quest.wikiLink && (
           <a className="source-link" href={quest.wikiLink} target="_blank" rel="noreferrer">
             위키 원문 ↗
@@ -125,8 +139,8 @@ function QuestDetail({
         )}
         <div className="quest-hero-text">
           <p className="quest-hero-meta">
-            {quest.trader.name} · {quest.map?.name ?? '맵 무관'} ·{' '}
-            {quest.minPlayerLevel > 0 ? `요구 레벨 ${quest.minPlayerLevel}` : '레벨 제한 없음'}
+            {quest.trader.name} · {quest.map?.name ?? '맵 무관'}
+            {quest.minPlayerLevel > 0 && ` · 요구 레벨 ${quest.minPlayerLevel}`}
           </p>
           <h2 className="quest-title">
             {quest.displayName}
@@ -149,19 +163,22 @@ function QuestDetail({
         >
           {doneIds.has(quest.id) ? '✓ 완료함 · 취소' : '○ 완료로 표시'}
         </button>
-        {quest.map && (
-          <a
-            className="btn-ext"
-            href={`https://tarkov.dev/map/${quest.map.normalizedName}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            🗺️ 맵에서 위치 보기 ({quest.map.name})
-          </a>
-        )}
+        {goalMaps.length > 0 && goalMaps.length <= 3 &&
+          goalMaps.map((m) => (
+            <button
+              key={m.id}
+              className="btn-ext"
+              onClick={() => {
+                pickForMap(m.id, quest.id)
+                onTab?.('planner', m.id)
+              }}
+            >
+              🗺️ {m.name} 지도에서 보기
+            </button>
+          ))}
         {quest.map?.wiki && (
           <a className="btn-ext" href={quest.map.wiki} target="_blank" rel="noreferrer">
-            📖 {quest.map.name} 위치 위키
+            📖 {quest.map.name} 위키
           </a>
         )}
         <a
@@ -175,6 +192,27 @@ function QuestDetail({
           ▶ 영상 공략 검색
         </a>
       </div>
+
+      {!doneIds.has(quest.id) && (
+        <p className={`quest-gate ${gate.state}`}>
+          <strong>
+            {gate.state === 'open' && '▶ 지금 받을 수 있습니다'}
+            {gate.state === 'check' && (quest.requires.length > 0
+                ? '▶ 선행 퀘스트는 끝났습니다'
+                : '▶ 선행 퀘스트가 없습니다')}
+            {gate.state === 'locked' && '🔒 아직 받을 수 없습니다'}
+          </strong>
+          {gate.missing.length > 0 && <span>남은 선행 {gate.missing.length}개</span>}
+          {gate.levelShort && (
+            <span>
+              요구 레벨 {quest.minPlayerLevel} (내 레벨 {level})
+            </span>
+          )}
+          {quest.conditions.length > 0 && (
+            <span>상인 조건: {quest.conditions.map(conditionLabel).join(', ')}</span>
+          )}
+        </p>
+      )}
 
       <section className="briefing-section">
         <h2>🎯 목표</h2>
@@ -228,21 +266,21 @@ function QuestDetail({
               EFT 위키 ({guide.license}) ↗
             </a>{' '}
             {guide.images?.length ? '· 이미지: EFT 위키 ' : ''}· AI{' '}
-            {(guide.version ?? 1) >= 2 ? '번역' : '요약'} — 부정확할 수 있으니 원문
-            확인 권장
+            {(guide.version ?? 1) >= 2 ? '번역' : '요약'}이라 틀릴 수 있습니다. 중요한 내용은
+            원문을 확인하세요.
           </p>
         </section>
       )}
       {guideState.status === 'ready' && guideState.data === 'pending' && (
-        <p className="hint">📖 공략 자동 생성 진행 중 — 매일 30개씩 채워집니다</p>
+        <p className="hint">📖 이 퀘스트의 한국어 공략은 아직 준비 중입니다.</p>
       )}
 
       {itemObjectives.length > 0 && (
         <section className="briefing-section">
           <h2>📦 필요 아이템</h2>
           <p className="hint" style={{ margin: '0 0 8px' }}>
-            ±로 모은 개수를 기록 — “내 진행”의 통합 체크리스트와 같은 저장소라 바로
-            반영됩니다 · <span className="badge-fir">FIR</span> = 레이드 획득만 인정
+            모은 개수는 “내 진행”과 함께 쓰입니다. <span className="badge-fir">FIR</span>은
+            레이드에서 직접 얻은 것만 인정됩니다.
           </p>
           <ul className="quest-objectives">
             {itemObjectives.map((o) => {
@@ -323,12 +361,20 @@ function QuestDetail({
         </ul>
       </section>
 
-      {(quest.requires.length > 0 || quest.unlocks.length > 0) && (
+      {(quest.requires.length > 0 ||
+        quest.unlocks.length > 0 ||
+        quest.branchOf.length > 0) && (
         <section className="briefing-section">
           <h2>🔗 퀘스트 체인</h2>
           {quest.requires.length > 0 && (
             <p>
               <span className="dim">선행:</span> {quest.requires.map(questLink)}
+            </p>
+          )}
+          {quest.branchOf.length > 0 && (
+            <p>
+              <span className="dim">다음 퀘스트를 실패했을 때만 열립니다:</span>{' '}
+              {quest.branchOf.map(questLink)}
             </p>
           )}
           {quest.requires.length > 0 && (
@@ -353,13 +399,14 @@ function QuestDetail({
           className="lightbox"
           onClick={() => setZoomed(null)}
           role="dialog"
+          aria-modal="true"
           aria-label={zoomed.nameKo}
         >
           <figure>
             <img src={zoomed.imageLink} alt={zoomed.nameKo} />
             <figcaption>
               {biName(zoomed.nameKo, zoomed.nameEn)}
-              <span className="dim"> · 클릭하면 닫힘 · 이미지: tarkov.dev</span>
+              <span className="dim"> · 누르면 닫힘 · 이미지: tarkov.dev</span>
             </figcaption>
           </figure>
         </div>
@@ -370,35 +417,59 @@ function QuestDetail({
 
 // ---------- 목록 화면 ----------
 
+function GateBadge({
+  quest,
+  gate,
+  done,
+}: {
+  quest: Quest
+  gate: ReturnType<typeof questGate>
+  done: boolean
+}) {
+  if (done) return null
+  if (gate.missing.length > 0) {
+    return (
+      <span className="quest-status locked" title="먼저 깨야 할 퀘스트 수">
+        🔒 {gate.missing.length}
+      </span>
+    )
+  }
+  // 선행이 원래 없는 퀘스트까지 표시하면 목록이 표시로 뒤덮여 의미가 없다
+  if (gate.levelShort || quest.requires.length === 0) return null
+  return (
+    <span className="quest-status avail" title="선행 퀘스트를 모두 끝냄">
+      ▶
+    </span>
+  )
+}
+
 // 1.0부터 메인 스토리는 트레이더 의뢰와 별개인 "스토리 챕터" 시스템 —
 // tarkov.dev tasks(510개)는 전부 트레이더 의뢰라 1.0 기준 사이드퀘스트.
 // 스토리라인은 위키 기반 정적 데이터(StorylineView)로 구분해 보여준다.
 type QuestMode = 'side' | 'story'
 
-export function QuestsTab() {
+export function QuestsTab({
+  onTab,
+}: {
+  onTab?: (tab: string, id?: string) => void
+}) {
   const state = useAsyncData(fetchQuests)
-  const [mode, setMode] = useState<QuestMode>('side')
-  // 커맨드 팔레트에서 점프해 온 경우 상세를 바로 연다 (1회용 시드)
-  const [selectedId, setSelectedId] = useState<string | null>(() =>
-    consumePendingQuest(),
-  )
-  const [trader, setTrader] = useState('')
-  const [map, setMap] = useState('')
+  const selectedId = useRoute().id
+  const [mode, setMode] = useSticky<QuestMode>('quests-mode', 'side')
+  const [trader, setTrader] = useSticky<string>('quests-trader', '')
+  const [map, setMap] = useSticky<string>('quests-map', '')
   // "내 레벨" — 준비물 탭과 공유·localStorage 유지 (이 레벨로 받을 수 있는 퀘스트만)
   const [maxLevel, setMaxLevel] = usePlayerLevel()
-  const [query, setQuery] = useState('')
-  const [sortKey, setSortKey] = useState<SortKey>('level')
-  const [activeOnly, setActiveOnly] = useState(false)
-  const [hideDone, setHideDone] = useState(false)
-  const [availOnly, setAvailOnly] = useState(false)
+  const [query, setQuery] = useSticky<string>('quests-query', '')
+  const [sortKey, setSortKey] = useSticky<SortKey>('quests-sort', 'level')
+  const [activeOnly, setActiveOnly] = useSticky<boolean>('quests-active', false)
+  const [hideDone, setHideDone] = useSticky<boolean>('quests-hideDone', false)
+  const [availOnly, setAvailOnly] = useSticky<boolean>('quests-avail', false)
   const [visible, setVisible] = useState(FIRST_PAINT_ROWS)
   const { ids: activeIds, toggle: toggleActive } = useIdSet(ACTIVE_QUESTS_KEY)
   const { ids: doneIds, toggle: toggleDone } = useIdSet(DONE_QUESTS_KEY)
-
-  // 진행 로드맵 — 선행 퀘스트가 모두 완료됐는지(받을 수 있는지). requires는
-  // dedupe 시 대표 id로 재매핑돼 done-quests(대표 id 기록)와 일관.
-  // (OR/실패 조건 같은 복합 선행은 단순화돼 있어 과한 제약일 수 있음 — 안내 문구로 명시)
-  const prereqsMet = (quest: Quest) => quest.requires.every((r) => doneIds.has(r))
+  const gateOf = (quest: Quest) => questGate(quest, doneIds, activeIds, Number(maxLevel))
+  const openQuest = (id: string) => navigate({ tab: 'quests', id })
 
   // 첫 페인트가 끝나면 한 페이지 분량으로 확장 (2단계 렌더)
   useEffect(() => {
@@ -426,24 +497,24 @@ export function QuestsTab() {
   }, [quests])
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const tokens = parseQuery(query)
     const level = Number(maxLevel)
     const result = quests.filter(
       (quest) =>
         (!activeOnly || activeIds.has(quest.id)) &&
         (!hideDone || !doneIds.has(quest.id)) &&
-        (!availOnly || (!doneIds.has(quest.id) && prereqsMet(quest))) &&
+        (!availOnly || (!doneIds.has(quest.id) && gateOf(quest).state !== 'locked')) &&
         (!trader || quest.trader.id === trader) &&
         (!map || quest.map?.id === map) &&
         (!maxLevel || quest.minPlayerLevel <= level) &&
-        (!q || quest.searchKey.includes(q)),
+        matchesTokens(quest.searchKey, tokens),
     )
     return result.sort((a, b) =>
       sortKey === 'level'
-        ? a.minPlayerLevel - b.minPlayerLevel ||
+        ? levelRank(a) - levelRank(b) ||
           collator.compare(a.trader.name, b.trader.name)
         : collator.compare(a.trader.name, b.trader.name) ||
-          a.minPlayerLevel - b.minPlayerLevel,
+          levelRank(a) - levelRank(b),
     )
   }, [quests, trader, map, maxLevel, query, sortKey, activeOnly, activeIds, hideDone, availOnly, doneIds])
 
@@ -451,7 +522,7 @@ export function QuestsTab() {
     <div className="toolbar">
       <nav className="mode-seg" aria-label="퀘스트 구분">
         <button className={mode === 'side' ? 'active' : ''} onClick={() => setMode('side')}>
-          사이드퀘스트 (트레이더 의뢰)
+          상인 퀘스트
         </button>
         <button className={mode === 'story' ? 'active' : ''} onClick={() => setMode('story')}>
           스토리라인
@@ -474,7 +545,7 @@ export function QuestsTab() {
     return (
       <div>
         {modeSeg}
-        <TableSkeleton rows={10} label="퀘스트 데이터 불러오는 중… (최초 1회, 약 7초)" />
+        <TableSkeleton rows={10} label="퀘스트 데이터 불러오는 중…" />
       </div>
     )
   }
@@ -491,15 +562,42 @@ export function QuestsTab() {
   if (selected) {
     return (
       <QuestDetail
+        key={selected.id}
         quest={selected}
         byId={byId}
-        onSelect={setSelectedId}
-        onBack={() => setSelectedId(null)}
+        onSelect={openQuest}
+        onTab={onTab}
       />
+    )
+  }
+  if (selectedId) {
+    return (
+      <div>
+        <div className="toolbar">
+          <BackButton tab="quests" label="퀘스트 목록" />
+        </div>
+        <p className="status empty">
+          이 주소의 퀘스트를 찾을 수 없습니다. 게임에서 없어졌거나 다른 모드(PvP·PvE·시즌)에만
+          있는 퀘스트일 수 있습니다.
+        </p>
+      </div>
     )
   }
 
   const shown = filtered.slice(0, visible)
+  const filtering = Boolean(
+    query || trader || map || activeOnly || hideDone || availOnly || maxLevel,
+  )
+  const resetFilters = () => {
+    setQuery('')
+    setTrader('')
+    setMap('')
+    setActiveOnly(false)
+    setHideDone(false)
+    setAvailOnly(false)
+    setMaxLevel('')
+    setVisible(PAGE_SIZE)
+  }
 
   return (
     <div>
@@ -508,20 +606,21 @@ export function QuestsTab() {
         <input
           className="search-input"
           type="search"
-          placeholder="퀘스트 이름 검색 (한국어/영어)"
+          placeholder="퀘스트 이름 (한국어·영어)"
+          aria-label="퀘스트 이름 검색"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
             setVisible(PAGE_SIZE)
           }}
         />
-        <select value={trader} onChange={(e) => { setTrader(e.target.value); setVisible(PAGE_SIZE) }}>
-          <option value="">전체 트레이더</option>
+        <select aria-label="상인" value={trader} onChange={(e) => { setTrader(e.target.value); setVisible(PAGE_SIZE) }}>
+          <option value="">전체 상인</option>
           {traders.map((t) => (
             <option key={t.id} value={t.id}>{t.name}</option>
           ))}
         </select>
-        <select value={map} onChange={(e) => { setMap(e.target.value); setVisible(PAGE_SIZE) }}>
+        <select aria-label="맵" value={map} onChange={(e) => { setMap(e.target.value); setVisible(PAGE_SIZE) }}>
           <option value="">전체 맵</option>
           {maps.map((m) => (
             <option key={m.id} value={m.id}>{m.name}</option>
@@ -533,12 +632,13 @@ export function QuestsTab() {
           min="1"
           max="79"
           placeholder="내 레벨"
+          aria-label="내 레벨"
           value={maxLevel}
           onChange={(e) => { setMaxLevel(e.target.value); setVisible(PAGE_SIZE) }}
         />
-        <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+        <select aria-label="정렬" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
           <option value="level">레벨순</option>
-          <option value="trader">트레이더순</option>
+          <option value="trader">상인순</option>
         </select>
         <label className="toggle">
           <input
@@ -565,24 +665,43 @@ export function QuestsTab() {
           ▶ 받을 수 있는 것만
         </label>
       </div>
-      <p className="hint">
-        {filtered.length}개 퀘스트 · 행을 클릭하면 상세 보기 · ☆ 진행 중 · ○ 완료
-        체크(어디서든 공유) · <span className="quest-status avail">▶ 받을 수 있음</span>
-        = 선행 모두 완료 · <span className="quest-status locked">🔒 선행 N</span> = 남은
-        선행 수 · 완료를 체크할수록 로드맵이 풀립니다 · κ = 카파 필수
+      <p className="hint list-status">
+        <span role="status">
+          {filtered.length === quests.length
+            ? `퀘스트 ${quests.length}개`
+            : `${quests.length}개 중 ${filtered.length}개`}
+        </span>
+        <span>☆ 진행 중</span>
+        <span>○ 완료</span>
+        <span>🔒 남은 선행 수</span>
+        <span>κ 카파 필수</span>
+        {filtering && (
+          <button className="quest-link" onClick={resetFilters}>
+            조건 모두 지우기
+          </button>
+        )}
       </p>
+      {maxLevel && (
+        <p className="hint">
+          레벨 {maxLevel} 이하 퀘스트만 보입니다. 요구 레벨이 데이터에 없는 퀘스트도 함께
+          나옵니다.
+        </p>
+      )}
       {activeOnly && filtered.length === 0 && (
         <p className="hint">
-          진행 중으로 표시한 퀘스트가 없습니다 — 목록에서 ☆를 눌러 추가하세요.
+          진행 중으로 표시한 퀘스트가 없습니다. 목록에서 ☆를 누르면 여기에 모입니다.
         </p>
+      )}
+      {!activeOnly && filtered.length === 0 && (
+        <p className="status empty">조건에 맞는 퀘스트가 없습니다.</p>
       )}
       <table className="data-table quest-table card-table">
         <thead>
           <tr>
             <th>퀘스트</th>
-            <th>트레이더</th>
+            <th>상인</th>
             <th>맵</th>
-            <th className="num">레벨</th>
+            <th className="num">수령 조건</th>
           </tr>
         </thead>
         <tbody>
@@ -590,21 +709,7 @@ export function QuestsTab() {
             <tr
               key={q.id}
               className={`quest-row${doneIds.has(q.id) ? ' done' : ''}`}
-              role="button"
-              tabIndex={0}
-              aria-label={`${q.displayName} 상세 보기`}
-              onClick={() => setSelectedId(q.id)}
-              onKeyDown={(e) => {
-                // 행 자체가 포커스됐을 때만 — 안쪽 ★/○/위키에 포커스가 있으면
-                // 그 버튼의 Enter/Space가 행까지 버블돼 상세가 같이 열리는 걸 막는다
-                if (
-                  e.target === e.currentTarget &&
-                  (e.key === 'Enter' || e.key === ' ')
-                ) {
-                  e.preventDefault()
-                  setSelectedId(q.id)
-                }
-              }}
+              onClick={() => openQuest(q.id)}
             >
               <td>
                 <div className="quest-name-cell">
@@ -617,22 +722,20 @@ export function QuestsTab() {
                     on={doneIds.has(q.id)}
                     onToggle={() => toggleDone(q.id)}
                   />
-                  <span className="quest-name-text">{q.displayName}</span>
-                  {!doneIds.has(q.id) &&
-                    (prereqsMet(q)
-                      ? q.requires.length > 0 && (
-                          <span
-                            className="quest-status avail"
-                            title="받을 수 있음 — 선행 모두 완료"
-                          >
-                            ▶
-                          </span>
-                        )
-                      : (
-                          <span className="quest-status locked" title="선행 퀘스트가 남음">
-                            🔒 {q.requires.filter((r) => !doneIds.has(r)).length}
-                          </span>
-                        ))}
+                  {/* 행 전체가 눌리지만 키보드·새 탭 열기를 위해 이름은 진짜 링크 */}
+                  <a
+                    className="quest-name-text"
+                    href={formatRoute({ tab: 'quests', id: q.id })}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (e.ctrlKey || e.metaKey || e.shiftKey) return
+                      e.preventDefault()
+                      openQuest(q.id)
+                    }}
+                  >
+                    {q.displayName}
+                  </a>
+                  <GateBadge quest={q} gate={gateOf(q)} done={doneIds.has(q.id)} />
                   {q.kappaRequired && <span className="badge-kappa">κ</span>}
                   {q.wikiLink && (
                     // 상세로 들어가지 않고 행에서 바로 위키 공략으로 (행 클릭과 분리)
@@ -649,7 +752,7 @@ export function QuestsTab() {
                   )}
                 </div>
               </td>
-              <td data-label="트레이더">
+              <td data-label="상인">
                 <span className="trader-cell">
                   {q.trader.imageLink && (
                     <img
@@ -665,12 +768,8 @@ export function QuestsTab() {
                 </span>
               </td>
               <td className="dim" data-label="맵">{q.map?.name ?? '무관'}</td>
-              <td
-                className="num"
-                data-label="레벨"
-                title={q.minPlayerLevel > 0 ? undefined : '레벨 제한 없음'}
-              >
-                {q.minPlayerLevel > 0 ? q.minPlayerLevel : '—'}
+              <td data-label="수령 조건">
+                {conditionSummary(q)}
               </td>
             </tr>
           ))}

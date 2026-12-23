@@ -6,7 +6,7 @@
 //   data/* (브리핑 JSON 등) → 네트워크 우선, 실패 시 캐시 (오프라인에서 마지막 브리핑)
 //   폰트 CDN                → 캐시 우선 (버전 고정 URL이라 안전)
 //   json.tarkov.dev (시세)  → 외부 출처라 이 SW는 캐시하지 않음(아래 "그 외 외부 요청").
-//                             HTTP 캐시(max-age 8일)는 jsonApi.ts가 cache: 'no-cache'로 재검증
+//                             브라우저 HTTP 캐시(max-age 8일)를 jsonApi.ts가 먼저 쓰고 뒤에서 재검증
 //
 // VERSION을 올리면 이전 캐시가 전부 삭제됨 (전략이 바뀔 때만 올리면 됨)
 const VERSION = 'tc-v1'

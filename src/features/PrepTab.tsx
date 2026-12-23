@@ -12,7 +12,9 @@ import {
 import { usePlayerLevel } from '../lib/playerLevel'
 import { usePrepCounts } from '../lib/prepCounts'
 import { questSubmitNeeds } from '../lib/questNeeds'
+import { makeSearchKey, matchesTokens, parseQuery } from '../lib/searchText'
 import { ErrorState, TableSkeleton } from './Skeleton'
+import { useSticky } from '../hooks/useSticky'
 
 const PAGE_SIZE = 60
 // 데이터 도착 직후 첫 화면은 소량만 — 저사양 기기에서 큰 레이아웃 패스 1개가
@@ -69,7 +71,7 @@ function buildRows(
     if (!r) {
       r = {
         ...item,
-        searchKey: `${item.nameKo} ${item.nameEn}`.toLowerCase(),
+        searchKey: makeSearchKey(item.nameKo, item.nameEn),
         needs: [],
       }
       map.set(item.id, r)
@@ -217,18 +219,18 @@ function PrepRowView({
                 <button
                   className="prep-act"
                   onClick={() => onItem(view.nameKo)}
-                  title="아이템 검색 — 시세·구매처·수익성"
+                  title="아이템 검색에서 자세히 보기"
                 >
-                  🔍 시세·구매처
+                  🔍 팔 곳·살 곳
                 </button>
               )}
               {craftable && onProfit && (
                 <button
                   className="prep-act"
                   onClick={() => onProfit(view.id)}
-                  title="돈벌이 탭 — 이 아이템을 만들거나 바터로 얻는 레시피"
+                  title="이 아이템을 만들거나 물물교환으로 얻는 법"
                 >
-                  🔁 제작·바터
+                  🔁 제작·물물교환
                 </button>
               )}
             </li>
@@ -255,12 +257,12 @@ export function PrepChecklist({
   )
   // 제작·바터 인덱스는 별도 로드 — 체크리스트 첫 페인트를 막지 않게(링크만 나중에 채움)
   const profitState = useAsyncData(fetchProfitData)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useSticky<string>('prep-query', '')
   const [level, setLevel] = usePlayerLevel()
-  const [source, setSource] = useState<Source>('all')
-  const [firOnly, setFirOnly] = useState(false)
-  const [activeOnly, setActiveOnly] = useState(false)
-  const [sortKey, setSortKey] = useState<SortKey>('count')
+  const [source, setSource] = useSticky<Source>('prep-source', 'all')
+  const [firOnly, setFirOnly] = useSticky<boolean>('prep-firOnly', false)
+  const [activeOnly, setActiveOnly] = useSticky<boolean>('prep-activeOnly', false)
+  const [sortKey, setSortKey] = useSticky<SortKey>('prep-sortKey', 'count')
   const [visible, setVisible] = useState(FIRST_PAINT_ROWS)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const { ids: activeIds } = useIdSet(ACTIVE_QUESTS_KEY)
@@ -278,7 +280,7 @@ export function PrepChecklist({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.status])
 
-  // 제작/바터로 나오는 아이템 id — "🔁 제작·바터" 딥링크를 그런 아이템에만 노출
+  // 제작/바터로 나오는 아이템 id — "🔁 제작·물물교환" 딥링크를 그런 아이템에만 노출
   const craftableIds = useMemo(
     () =>
       profitState.status === 'ready'
@@ -293,11 +295,11 @@ export function PrepChecklist({
   )
 
   const views = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const tokens = parseQuery(query)
     const lvl = Number(level)
     const out: PrepView[] = []
     for (const r of allRows) {
-      if (q && !r.searchKey.includes(q)) continue
+      if (!matchesTokens(r.searchKey, tokens)) continue
       let needs = r.needs
       // 은신처 뷰에서 "지었음"으로 표시한 레벨의 몫은 더 모을 필요 없음
       needs = needs.filter((n) => !n.stationKey || !builtLevels.has(n.stationKey))
@@ -357,7 +359,7 @@ export function PrepChecklist({
 
   if (state.status === 'loading') {
     return (
-      <TableSkeleton rows={10} label="퀘스트·은신처 데이터 불러오는 중… (최초 1회, 약 7초)" />
+      <TableSkeleton rows={10} label="퀘스트·은신처 데이터 불러오는 중…" />
     )
   }
   if (state.status === 'error') {
@@ -373,7 +375,8 @@ export function PrepChecklist({
         <input
           className="search-input"
           type="search"
-          placeholder="아이템 이름 검색 (한국어/영어)"
+          placeholder="아이템 이름 (한국어·영어)"
+          aria-label="아이템 이름 검색"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -386,6 +389,7 @@ export function PrepChecklist({
           min="1"
           max="79"
           placeholder="내 레벨"
+          aria-label="내 레벨"
           value={level}
           onChange={(e) => {
             setLevel(e.target.value)
@@ -393,6 +397,7 @@ export function PrepChecklist({
           }}
         />
         <select
+          aria-label="필요한 곳"
           value={source}
           onChange={(e) => {
             setSource(e.target.value as Source)
@@ -403,7 +408,7 @@ export function PrepChecklist({
           <option value="quest">퀘스트만</option>
           <option value="hideout">은신처만</option>
         </select>
-        <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+        <select aria-label="정렬" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
           <option value="count">필요 수량순</option>
           <option value="name">이름순</option>
         </select>
@@ -431,13 +436,8 @@ export function PrepChecklist({
         </label>
       </div>
       <p className="hint">
-        레이드에서 버리거나 팔면 안 되는 아이템 — 퀘스트 제출 + 은신처 건설 수요
-        집계 · FIR = 레이드 획득(체크 표시)만 인정, 1.0부터 은신처 일부 요구에도
-        적용 · +/−로 모은 개수를 기록 (이 브라우저에 저장) · 은신처 뷰에서
-        “지었음” 표시한 레벨 몫은 자동 제외 · “여러 아이템 중 하나” 선택형 목표와
-        화폐는 제외 · 내 레벨을 입력하면 그 레벨에 받을 수 있는 퀘스트만 집계 ·
-        행을 펼치면 <b>출처 퀘스트</b>를 눌러 상세(목표·맵)로, <b>🔍 시세·구매처</b>로
-        검색 탭(가격·구매처·수익성)으로 바로 이동
+        팔거나 버리면 안 되는 아이템입니다. 모은 개수를 − +로 적어 두세요. FIR은 레이드에서
+        직접 얻은 것만 인정됩니다.
       </p>
 
       <div className="prep-summary">
@@ -452,7 +452,7 @@ export function PrepChecklist({
       {views.length === 0 && (
         <p className="hint">
           {activeOnly
-            ? '진행 중으로 표시한 퀘스트가 없습니다 — 퀘스트 탭에서 ☆를 눌러 추가하세요.'
+            ? '진행 중으로 표시한 퀘스트가 없습니다. 퀘스트 목록에서 ☆를 눌러 주세요.'
             : '조건에 맞는 아이템이 없습니다.'}
         </p>
       )}

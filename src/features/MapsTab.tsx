@@ -1,6 +1,14 @@
 import { fetchMapLinks, fetchMaps, type MapExtract, type TarkovMap } from '../api/maps'
+import { useEffect, useMemo } from 'react'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useTilt } from '../hooks/useTilt'
+import { agoLabel } from '../lib/ago'
+import { fetchMapMeta, metaForNormalizedName } from '../lib/mapProject'
+import { formatRoute } from '../lib/route'
+import { navigate, useRoute } from '../lib/router'
+import { BackButton } from './BackButton'
+import { useMinuteTick } from './DataNotice'
+import { MapViewer, type ExtractMarker } from './MapViewer'
 import { ErrorState, TableSkeleton } from './Skeleton'
 
 const FACTION_LABELS: Record<MapExtract['faction'], string> = {
@@ -57,12 +65,55 @@ function bossPortraits(map: TarkovMap): { name: string; src: string }[] {
   return out
 }
 
+function MapFacts({ map }: { map: TarkovMap }) {
+  const now = useMinuteTick()
+  // 제보가 하루 넘게 지났으면 지금 어디 있는지 알려 주지 못한다
+  const goons =
+    map.goonsSeenAt != null && now - map.goonsSeenAt < 24 * 3600_000 ? map.goonsSeenAt : null
+  return (
+    <dl className="map-facts">
+      <div>
+        <dt>레이드</dt>
+        <dd className="num">{map.raidDuration ? `${map.raidDuration}분` : '—'}</dd>
+      </div>
+      <div>
+        <dt>인원</dt>
+        <dd className="num">{map.players ?? '—'}</dd>
+      </div>
+      <div>
+        <dt>보스</dt>
+        <dd>{bossLabel(map)}</dd>
+      </div>
+      {goons != null && (
+        <div>
+          <dt>군스</dt>
+          <dd>{agoLabel(goons, now)} 목격 제보</dd>
+        </div>
+      )}
+      {map.accessKeys.length > 0 && (
+        <div>
+          <dt>요구</dt>
+          <dd>
+            {map.accessKeys.join(', ')}
+            {(map.accessKeysMinPlayerLevel ?? 0) > 0 &&
+              ` (레벨 ${map.accessKeysMinPlayerLevel} 이상)`}
+          </dd>
+        </div>
+      )}
+    </dl>
+  )
+}
+
 function MapCard({
   map,
   links,
+  hasMap,
+  onPlan,
 }: {
   map: TarkovMap
   links: { label: string; url: string }[]
+  hasMap: boolean // 이 사이트에 지도가 실려 있나
+  onPlan: () => void
 }) {
   const tilt = useTilt<HTMLElement>()
   const portraits = bossPortraits(map)
@@ -88,43 +139,36 @@ function MapCard({
           <h2 className="map-name">{map.name}</h2>
         </div>
       </div>
-      <dl className="map-facts">
-        <div>
-          <dt>레이드</dt>
-          <dd className="num">{map.raidDuration ? `${map.raidDuration}분` : '—'}</dd>
-        </div>
-        <div>
-          <dt>인원</dt>
-          <dd className="num">{map.players ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>보스</dt>
-          <dd>{bossLabel(map)}</dd>
-        </div>
-        {map.accessKeys.length > 0 && (
-          <div>
-            <dt>요구</dt>
-            <dd>
-              {map.accessKeys.join(', ')}
-              {(map.accessKeysMinPlayerLevel ?? 0) > 0 &&
-                ` (레벨 ${map.accessKeysMinPlayerLevel}+)`}
-            </dd>
-          </div>
-        )}
-      </dl>
+      <MapFacts map={map} />
       <ExtractList extracts={map.extracts} />
       <div className="quest-actions">
+        {hasMap && (
+          <a
+            className="btn-ext map-open"
+            href={formatRoute({ tab: 'maps', id: map.normalizedName })}
+            onClick={(e) => {
+              if (e.ctrlKey || e.metaKey || e.shiftKey) return
+              e.preventDefault()
+              navigate({ tab: 'maps', id: map.normalizedName })
+            }}
+          >
+            지도·탈출구 보기
+          </a>
+        )}
+        <button className="btn-ext" onClick={onPlan}>
+          퀘스트 계획
+        </button>
         <a
           className="btn-ext"
           href={`https://tarkov.dev/map/${map.normalizedName}`}
           target="_blank"
           rel="noreferrer"
         >
-          인터랙티브 맵
+          tarkov.dev ↗
         </a>
         {map.wiki && (
           <a className="btn-ext" href={map.wiki} target="_blank" rel="noreferrer">
-            공식 위키
+            위키 ↗
           </a>
         )}
         {links.map((l) => (
@@ -137,7 +181,112 @@ function MapCard({
   )
 }
 
-export function MapsTab() {
+// 맵 한 장 — 지도 위에 탈출구, 아래에 진영별 탈출구 이름
+function MapDetail({
+  map,
+  onTab,
+}: {
+  map: TarkovMap
+  onTab?: (tab: string, id?: string) => void
+}) {
+  const metaState = useAsyncData(fetchMapMeta)
+  useEffect(() => {
+    document.title = `${map.name} 지도 | Tarkov Companion`
+  }, [map.name])
+  const meta =
+    metaState.status === 'ready'
+      ? metaForNormalizedName(metaState.data, map.normalizedName)
+      : null
+  const markers = useMemo<ExtractMarker[]>(
+    () =>
+      map.extracts.flatMap((e, i) =>
+        e.position
+          ? [
+              {
+                key: e.id || `ext-${i}`,
+                x: e.position.x,
+                z: e.position.z,
+                name: e.name,
+                faction: e.faction,
+              },
+            ]
+          : [],
+      ),
+    [map],
+  )
+  const groups = (['pmc', 'shared', 'scav'] as const)
+    .map((f) => ({ f, list: map.extracts.filter((e) => e.faction === f) }))
+    .filter((g) => g.list.length > 0)
+
+  return (
+    <div>
+      <div className="toolbar">
+        <BackButton tab="maps" label="맵 목록" />
+        <button className="btn-ext" onClick={() => onTab?.('planner', map.id)}>
+          퀘스트 계획
+        </button>
+        <a
+          className="btn-ext"
+          href={`https://tarkov.dev/map/${map.normalizedName}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          tarkov.dev ↗
+        </a>
+      </div>
+      <header className="map-detail-head">
+        <span className="map-code">{map.normalizedName}</span>
+        <h2 className="map-name">{map.name}</h2>
+      </header>
+      {metaState.status === 'loading' && <p className="hint">지도 불러오는 중…</p>}
+      {metaState.status === 'error' && (
+        <ErrorState message={metaState.message} onRetry={metaState.reload} />
+      )}
+      {metaState.status === 'ready' && !meta && (
+        <p className="status empty">
+          이 맵의 지도는 아직 이 사이트에 없습니다. 위의 tarkov.dev 링크에서 볼 수 있습니다.
+        </p>
+      )}
+      {meta && (
+        <MapViewer
+          key={map.id}
+          meta={meta}
+          svgUrl={`${import.meta.env.BASE_URL}maps/${meta.svg}`}
+          markers={[]}
+          extracts={markers}
+        />
+      )}
+      <div className="map-detail-cols">
+        <section className="briefing-section">
+          <h2>탈출구</h2>
+          {groups.length === 0 && <p className="hint">탈출구 정보가 없습니다.</p>}
+          {groups.map((g) => (
+            <div key={g.f} className="map-extract-list">
+              <span className={`extract-tag extract-${g.f}`}>{FACTION_LABELS[g.f]}</span>
+              <ul>
+                {g.list.map((e) => (
+                  <li key={e.id || e.name}>{e.name}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+        <section className="briefing-section">
+          <h2>정보</h2>
+          <MapFacts map={map} />
+        </section>
+      </div>
+    </div>
+  )
+}
+
+export function MapsTab({
+  onTab,
+}: {
+  onTab?: (tab: string, id?: string) => void
+}) {
+  const id = useRoute().id
+  const metaState = useAsyncData(fetchMapMeta)
   const mapsState = useAsyncData(fetchMaps)
   const linksState = useAsyncData(fetchMapLinks)
 
@@ -149,19 +298,27 @@ export function MapsTab() {
   }
 
   const links = linksState.status === 'ready' ? linksState.data : {}
+  const picked = id ? mapsState.data.find((m) => m.normalizedName === id) : null
+  if (picked) return <MapDetail key={picked.id} map={picked} onTab={onTab} />
 
   return (
     <div>
-      <p className="hint">
-        모든 외부 지도는 링크로만 연결 (이미지 미수록) · 한글 지도 링크는{' '}
-        <code>public/data/map-links.json</code>에서 관리
-      </p>
+      {id && <p className="status empty">“{id}” 맵을 찾을 수 없습니다. 아래에서 골라 주세요.</p>}
       {mapsState.data.length === 0 ? (
-        <p className="hint">표시할 맵이 없습니다 — 잠시 후 다시 시도해 주세요.</p>
+        <p className="hint">표시할 맵이 없습니다. 잠시 뒤 다시 열어 주세요.</p>
       ) : (
         <div className="maps-grid">
           {mapsState.data.map((m) => (
-            <MapCard key={m.id} map={m} links={links[m.normalizedName] ?? []} />
+            <MapCard
+              key={m.id}
+              map={m}
+              links={links[m.normalizedName] ?? []}
+              hasMap={
+                metaState.status === 'ready' &&
+                metaForNormalizedName(metaState.data, m.normalizedName) != null
+              }
+              onPlan={() => onTab?.('planner', m.id)}
+            />
           ))}
         </div>
       )}

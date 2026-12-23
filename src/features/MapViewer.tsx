@@ -86,6 +86,16 @@ function fetchSvg(url: string): Promise<string> {
   return p
 }
 
+// 지도 데이터의 층 이름은 영어뿐이라 화면용으로만 바꾼다
+const FLOOR_LABEL: Record<string, string> = {
+  Underground: '지하',
+  Bunkers: '벙커',
+  Garage: '차고',
+  Tunnels: '지하 통로',
+}
+const floorLabel = (name: string) =>
+  FLOOR_LABEL[name] ?? name.replace(/^(\d+)(?:st|nd|rd|th) Floor$/, '$1층')
+
 export const MapViewer = forwardRef<
   MapViewerHandle,
   {
@@ -414,7 +424,7 @@ export const MapViewer = forwardRef<
               className={floors.has(l.svgLayer) ? 'active' : ''}
               onClick={() => toggleFloor(l.svgLayer)}
             >
-              {l.name}
+              {floorLabel(l.name)}
             </button>
           ))}
         </div>
@@ -491,7 +501,7 @@ export const MapViewer = forwardRef<
         </div>
         {svgState === 'loading' && <p className="mapview-note dim">지도 불러오는 중…</p>}
         {svgState === 'error' && (
-          <p className="mapview-note status error">지도 로드 실패 — 새로고침 후 다시 시도</p>
+          <p className="mapview-note status error">지도를 불러오지 못했습니다. 새로고침해 주세요.</p>
         )}
         {pop && (
           <div
@@ -564,7 +574,7 @@ export const MapViewer = forwardRef<
                 )}
               </div>
             )}
-            <p className="mapmark-pop-approx">근사 위치 — 정확한 지점은 출처 링크 참고</p>
+            <p className="mapmark-pop-approx">대략적인 위치입니다. 정확한 지점은 위 링크에서 확인하세요.</p>
             {onToggleDone && (
               <button
                 className={`mapmark-pop-done${popDone ? ' on' : ''}`}
@@ -623,7 +633,7 @@ export const MapViewer = forwardRef<
         >
           The Hideout 커뮤니티 (CC BY-NC-SA 4.0) ↗
         </a>{' '}
-        · 드래그 이동 · 휠/핀치 줌 · 마커를 누르면 위치 강조 + 퀘스트 정보
+        · 끌어서 이동 · 휠이나 두 손가락으로 확대
       </p>
     </div>
   )

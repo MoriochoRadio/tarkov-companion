@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { getFleaRates, type TarkovItem } from '../api/tarkov'
 import { fleaFee } from '../lib/fleaFee'
 import { formatRub } from '../lib/format'
+import { matchesTokens, matchRank, parseQuery } from '../lib/searchText'
 
 const MAX_PICKS = 8
 
@@ -14,14 +15,15 @@ export function FeeCalc({ items }: { items: TarkovItem[] }) {
   const [intel3, setIntel3] = useState(false)
 
   const candidates = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (q.length < 2) return []
+    const tokens = parseQuery(query)
+    if (tokens.join('').length < 2) return []
     return items
-      .filter(
-        (i) =>
-          i.name.toLowerCase().includes(q) || i.shortName.toLowerCase().includes(q),
+      .filter((i) => matchesTokens(i.searchKey, tokens))
+      .sort(
+        (a, b) =>
+          matchRank(a.searchKey, tokens) - matchRank(b.searchKey, tokens) ||
+          (b.avg24hPrice ?? 0) - (a.avg24hPrice ?? 0),
       )
-      .sort((a, b) => (b.avg24hPrice ?? 0) - (a.avg24hPrice ?? 0))
       .slice(0, MAX_PICKS)
   }, [items, query])
 
@@ -41,13 +43,14 @@ export function FeeCalc({ items }: { items: TarkovItem[] }) {
 
   return (
     <details className="fee-calc">
-      <summary>🧮 수수료 계산기 — 판매가를 바꿔 가며 실수익 확인</summary>
+      <summary>🧮 수수료 계산기</summary>
       <div className="fee-calc-body">
         <div className="fee-calc-row">
           <input
             className="search-input"
             type="search"
-            placeholder={picked ? '다른 아이템 검색…' : '아이템 검색 (2글자 이상)'}
+            placeholder={picked ? '다른 아이템 찾기' : '아이템 이름'}
+            aria-label="수수료를 계산할 아이템 검색"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -95,7 +98,7 @@ export function FeeCalc({ items }: { items: TarkovItem[] }) {
               </label>
             </div>
             {noFlea ? (
-              <p className="hint">이 아이템은 플리마켓에 올릴 수 없습니다 (트레이더 전용)</p>
+              <p className="hint">이 아이템은 플리마켓에 올릴 수 없습니다 (상인 전용)</p>
             ) : fee != null ? (
               <dl className="fee-calc-out">
                 <div>

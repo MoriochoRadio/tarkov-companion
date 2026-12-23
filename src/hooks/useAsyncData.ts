@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { subscribeDataVersion } from '../api/jsonApi'
 
 type AsyncState<T> =
   | { status: 'loading' }
@@ -42,6 +43,26 @@ export function useAsyncData<T>(
     // nonce가 바뀌면(=reload 호출) 다시 로딩
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, nonce])
+
+  // 뒤에서 새 시세·퀘스트를 받으면(jsonApi) 화면은 그대로 둔 채 값만 바꿔 끼운다.
+  // 로딩 표시로 되돌아가지 않으므로 검색어·스크롤·펼친 줄이 유지된다
+  const loaderRef = useRef(loader)
+  loaderRef.current = loader
+  useEffect(() => {
+    let active = true
+    const off = subscribeDataVersion(() => {
+      loaderRef
+        .current()
+        .then((data) => {
+          if (active) setState({ status: 'ready', data })
+        })
+        .catch(() => {}) // 실패하면 보던 값을 계속 보여 준다
+    })
+    return () => {
+      active = false
+      off()
+    }
+  }, [])
 
   // 참조 안정성 유지 — state가 바뀔 때만 새 객체. 일부 탭이 [state]를 useMemo
   // 의존성으로 쓰므로 매 렌더 새 객체를 주면 불필요한 재계산이 생긴다

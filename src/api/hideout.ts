@@ -1,7 +1,7 @@
 // tarkov.dev hideout 데이터셋 — 스테이션·레벨별 건설 요구 (준비물 탭용).
 // 스테이션 이름은 hideout 로케일, 아이템 이름은 items 데이터셋에서 한/영 병기로 조인한다.
 // "은신처 뷰"(인게임풍 스테이션 카드)와 통합 체크리스트 집계가 같은 캐시를 공유
-import { loadDataset, loadItems, loadTraders, trEn, trKo } from './jsonApi'
+import { loadDataset, loadItems, loadTraders, trEn, trKo, onDataReset } from './jsonApi'
 
 // 화폐는 "레이드에서 챙겨야 할 아이템"이 아니므로 체크리스트 집계에서 제외.
 // API의 types로는 화폐를 구분할 수 없어(루블도 ["noFlea"]뿐) id로 직접 거름.
@@ -67,6 +67,9 @@ interface RawStation {
 }
 
 let cache: Promise<HideoutStation[]> | null = null
+onDataReset(() => {
+  cache = null
+})
 
 export function fetchHideoutStations(): Promise<HideoutStation[]> {
   cache ??= Promise.all([

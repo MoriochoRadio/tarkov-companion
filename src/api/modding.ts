@@ -12,7 +12,9 @@ import {
   type Dataset,
   type RawItem,
   type RawItemsData,
+  onDataReset,
 } from './jsonApi'
+import { makeSearchKey } from '../lib/searchText'
 import { biName } from './quests'
 
 // ---------- 무기 목록 ----------
@@ -31,6 +33,9 @@ export interface WeaponSummary {
 }
 
 let weaponsCache: Promise<WeaponSummary[]> | null = null
+onDataReset(() => {
+  weaponsCache = null
+})
 
 export function fetchWeapons(): Promise<WeaponSummary[]> {
   weaponsCache ??= loadItems()
@@ -48,7 +53,7 @@ export function fetchWeapons(): Promise<WeaponSummary[]> {
             nameEn,
             shortName,
             displayName: biName(nameKo, nameEn),
-            searchKey: `${nameKo} ${nameEn} ${shortName}`.toLowerCase(),
+            searchKey: makeSearchKey(nameKo, nameEn, shortName),
             iconLink: w.iconLink,
             caliber: w.properties?.caliber?.replace(/^Caliber/, '') ?? null,
             ergonomics: w.properties?.ergonomics ?? null,
@@ -97,6 +102,7 @@ export interface ModSlot {
 }
 
 const slotsCache = new Map<string, Promise<ModSlot[]>>()
+onDataReset(() => slotsCache.clear())
 
 function buildSlots(
   itemId: string,
@@ -124,7 +130,7 @@ function buildSlots(
             nameEn,
             shortName: trKo(items, p.shortName),
             displayName: biName(nameKo, nameEn),
-            searchKey: `${nameKo} ${nameEn}`.toLowerCase(),
+            searchKey: makeSearchKey(nameKo, nameEn, trKo(items, p.shortName)),
             iconLink: p.iconLink,
             ergonomics: p.properties?.ergonomics ?? null,
             recoilModifier: p.properties?.recoilModifier ?? null,

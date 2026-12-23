@@ -8,6 +8,9 @@ import {
   type BriefingSection,
 } from '../api/briefings'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { briefingView } from '../lib/briefingView'
+import { navigate, useRoute } from '../lib/router'
+import { RaidDesk } from './RaidDesk'
 import { ErrorState, TableSkeleton } from './Skeleton'
 
 // 섹션 타입별 표시 (warning은 CSS에서 강조)
@@ -203,10 +206,27 @@ function Section({
 // 선택값 인코딩: "d:날짜" = 일일 브리핑, "w:날짜" = 주간 리포트
 type DocKey = `d:${string}` | `w:${string}`
 
-export function BriefingTab() {
+export function BriefingTab(props: {
+  onQuest?: (id: string) => void
+  onItem?: (name: string) => void
+  onTab?: (tab: string, id?: string) => void
+}) {
+  return (
+    <div>
+      <RaidDesk {...props} />
+      <News />
+    </div>
+  )
+}
+
+function News() {
   const datesState = useAsyncData(fetchBriefingDates)
   const weeklyState = useAsyncData(fetchWeeklyDates)
-  const [selected, setSelected] = useState<DocKey | null>(null)
+  // 고른 날짜는 주소에 — 지난 브리핑도 링크로 보낼 수 있게
+  const wanted = useRoute().q.d
+  const selected = wanted && /^[dw]:\d{4}-\d{2}-\d{2}$/.test(wanted) ? (wanted as DocKey) : null
+  const setSelected = (d: DocKey) =>
+    navigate({ tab: 'briefing', q: { d } }, { replace: true })
 
   const dailyDates = datesState.status === 'ready' ? datesState.data : []
   const weeklyDates = weeklyState.status === 'ready' ? weeklyState.data : []
@@ -235,8 +255,8 @@ export function BriefingTab() {
   }
   if (!date) {
     return (
-      <p className="status">
-        아직 발행된 브리핑이 없습니다. 매일 오전 9시에 생성됩니다.
+      <p className="status empty">
+        아직 발행된 브리핑이 없습니다.
       </p>
     )
   }
@@ -253,6 +273,8 @@ export function BriefingTab() {
   const newer =
     cursor > 0 ? (`${prefix}${kindDates[cursor - 1]}` as DocKey) : null
 
+  const view = briefingState.status === 'ready' ? briefingView(briefingState.data) : null
+
   // schedule 누락으로 오늘 브리핑이 아직 안 생긴 경우 — 빈 화면으로 오해하지 않게 안내.
   // 백업 cron이 오전 중 따라잡으면 자동으로 사라진다.
   const briefingStale = dailyDates[0] != null && dailyDates[0] !== kstToday()
@@ -261,12 +283,12 @@ export function BriefingTab() {
     <div>
       {briefingStale && (
         <p className="briefing-stale" role="status">
-          오늘 브리핑이 아직 생성되지 않았습니다 — 자동 갱신 대기 중입니다. 아래는 가장 최근
-          브리핑입니다.
+          오늘 브리핑은 아직 준비 중입니다. 아래는 가장 최근 브리핑입니다.
         </p>
       )}
-      <div className="toolbar">
+      <div className="toolbar briefing-dates">
         <select
+          aria-label="브리핑 날짜"
           value={key ?? ''}
           onChange={(e) => setSelected(e.target.value as DocKey)}
         >
@@ -274,12 +296,12 @@ export function BriefingTab() {
             {dailyDates.map((d) => (
               <option key={`d:${d}`} value={`d:${d}`}>
                 {formatDate(d)}
-                {d === dailyDates[0] ? ' — 최신' : ''}
+                {d === dailyDates[0] ? ' 최신' : ''}
               </option>
             ))}
           </optgroup>
           {weeklyDates.length > 0 && (
-            <optgroup label="주간 메타 리포트">
+            <optgroup label="주간 정리">
               {weeklyDates.map((d) => (
                 <option key={`w:${d}`} value={`w:${d}`}>
                   📅 {formatDate(d)} 주간 정리
@@ -304,9 +326,6 @@ export function BriefingTab() {
         >
           다음 ▶
         </button>
-        <span className="hint">
-          {isWeekly ? '매주 월요일 발행' : '매일 오전 9시 자동 발행'}
-        </span>
       </div>
 
       {briefingState.status === 'loading' && (
@@ -319,13 +338,13 @@ export function BriefingTab() {
         <article>
           <TypewriterHeadline
             key={key}
-            text={briefingState.data.headline}
+            text={view!.headline}
             docKey={key ?? ''}
           />
           {/* 주의사항을 항상 맨 위로 — 손해 보기 전에 봐야 하는 정보라서 */}
           <div className="briefing-grid">
             {(() => {
-              const sorted = [...briefingState.data.sections].sort(
+              const sorted = [...view!.sections].sort(
                 (a, b) =>
                   Number(b.type === 'warning') - Number(a.type === 'warning'),
               )
@@ -340,6 +359,11 @@ export function BriefingTab() {
               })
             })()}
           </div>
+          {view!.missing.length > 0 && (
+            <p className="hint">
+              이날은 {view!.missing.join(', ')} 글을 가져오지 못했습니다.
+            </p>
+          )}
         </article>
       )}
     </div>

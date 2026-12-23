@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { modeKey } from './gameMode'
 
 // 퀘스트 아이템 그리드의 타일 상태 — itemId → 'stash'(모아둠) | 'done'(완료).
 // 클릭으로 순환: 미확보 → 모아둠(빗금) → 완료(접힘 섹션) → 해제.
@@ -6,7 +7,7 @@ import { useSyncExternalStore } from 'react'
 
 export type QuestItemMark = 'stash' | 'done'
 
-const KEY = 'tc:quest-item-marks'
+const KEY = modeKey('tc:quest-item-marks')
 
 let marks: Readonly<Record<string, QuestItemMark>> = {}
 try {

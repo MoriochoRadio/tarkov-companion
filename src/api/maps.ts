@@ -1,7 +1,7 @@
 // tarkov.dev maps 데이터셋 — 맵 탭에서 첫 진입 시 1회 로드 후 캐시.
 // 보스는 mob id 참조라 같은 데이터셋의 mobs에서 이름·초상화를 조인하고,
 // 출입 열쇠는 아이템 id라 items 데이터셋에서 이름을 가져온다
-import { loadDataset, loadItems, trKo, type Dataset } from './jsonApi'
+import { loadDataset, loadItems, trKo, type Dataset, onDataReset } from './jsonApi'
 
 export interface MapBoss {
   name: string
@@ -30,9 +30,11 @@ export interface TarkovMap {
   accessKeysMinPlayerLevel: number | null
   wiki: string | null
   description: string | null
+  goonsSeenAt: number | null // 이 맵에서 군스가 마지막으로 제보된 시각 (epoch ms)
 }
 
 interface RawMapsData {
+  goonReports?: { map: string; timestamp: string }[]
   maps: Record<string, RawMap>
   mobs: Record<string, { name: string; imagePortraitLink: string | null }>
 }
@@ -56,12 +58,28 @@ interface RawMap {
   description: string | null // 로케일 키
 }
 
+// 군스(Knight·Big Pipe·Birdeye)는 맵을 옮겨 다닌다 — 이용자 제보 중 가장 최근 시각
+function lastGoons(
+  reports: RawMapsData['goonReports'],
+  mapId: string,
+): number | null {
+  const times = (reports ?? [])
+    .filter((r) => r.map === mapId)
+    .map((r) => Number(r.timestamp))
+    .filter((t) => t > 0)
+  return times.length ? Math.max(...times) : null
+}
+
 let mapsCache: Promise<TarkovMap[]> | null = null
+onDataReset(() => {
+  mapsCache = null
+})
 
 export function fetchMaps(): Promise<TarkovMap[]> {
   mapsCache ??= Promise.all([loadDataset<RawMapsData>('maps'), loadItems()])
     .then(([d, items]: [Dataset<RawMapsData>, Awaited<ReturnType<typeof loadItems>>]) =>
       Object.values(d.data.maps).map((m) => ({
+        goonsSeenAt: lastGoons(d.data.goonReports, m.id),
         id: m.id,
         name: trKo(d, m.name),
         normalizedName: m.normalizedName,
