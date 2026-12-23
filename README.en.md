@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A Korean-language companion web app for Escape From Tarkov players.
-Real-time flea market prices and value-for-money analysis, plus a **daily briefing automatically written by AI every morning at 9 AM**.
+Real-time flea market prices and value-for-money analysis, plus a **daily briefing published automatically every morning at 9 AM**.
 
 **▶ Site: https://moriochoradio.github.io/tarkov-companion/**
 
@@ -20,29 +20,32 @@ Real-time flea market prices and value-for-money analysis, plus a **daily briefi
 
 ## Features
 
-Features are organized into 5 groups of tabs. `Ctrl+K` lets you quickly search and jump from any tab.
+Features are organized into 5 groups of tabs. `Ctrl+K` lets you quickly search and jump from any tab, and every tab, quest, map and search has its own URL, so links can be shared and a refresh keeps your place.
+
+Pick **PvP, PvE or Season** at the top to switch prices and quests to that server. Progress is stored separately per mode.
 
 ### 📋 Briefing
 | Tab | Description |
 |---|---|
-| Today's Briefing | Patch notes, community trends, and things to watch out for, summarized in Korean by AI every day at 9 AM (KST). Past dates and weekly meta reports are also available |
+| Before the Raid | Top of the first screen — game server status, quests in progress, prices of starred items, time until traders restock |
+| Today's Briefing | Patch notes, bug reports, community posts, and new videos collected and sorted automatically every day at 9 AM (KST). Past dates and weekly reports are also available |
 
 ### 🗺️ Quest Tools
 | Tab | Description |
 |---|---|
-| Quests | A browser for 500+ quests based on tarkov.dev — trader/map/level filters, Korean/English search, objectives, rewards, and prerequisite/follow-up chains. Includes a separate walkthrough for the 1.0 storyline chapters |
-| FIR | A split-screen operations view — on the left, pick trader quests (with an owned-count stepper per required item) or hideout stations (expandable per-level requirements) and press "Cleared" / "Built", and that FIR demand instantly disappears from the categorized (gear, junkbox, food, medical, misc) junkbox grid on the right. Owned counts sync to a single store no matter which side you change them from (tile positions stay fixed when quantities change). A unified checklist, a hideout dependency org-chart, and per-trader detail views are also built in as secondary views |
+| Quests | A browser for 500+ quests based on tarkov.dev — trader/map/level filters, Korean/English search, objectives, rewards, prerequisite/follow-up chains, and what is needed to accept the quest (level, trader loyalty, reputation). Includes a separate walkthrough for the 1.0 storyline chapters |
+| My Progress | Unified checklist, hideout, items per quest, FIR operations and tracker. FIR operations is a split-screen view — on the left, pick trader quests (with an owned-count stepper per required item) or hideout stations (expandable per-level requirements) and press "Cleared" / "Built", and that FIR demand instantly disappears from the categorized (gear, junkbox, food, medical, misc) junkbox grid on the right. Owned counts sync to a single store no matter which side you change them from (tile positions stay fixed when quantities change). |
 | Planner | "Push everything in one raid" — multi-select quests per map → objectives grouped by type + a bring-along bag + **marker overlay on the map** (clicking a marker shows the objective description and required keys; keys can be tapped to jump to item search) |
 | Unlocks | A reverse index from item → the quest that unlocks it, plus the full prerequisite quest chain (in progression order) |
 
 ### 💰 Market Tools
 | Tab | Description |
 |---|---|
-| Item Search | Korean/English name search, flea market average price, change rate, real profit (fees excluded), price sparkline, and price alerts (🔔) |
+| Item Search | Search by Korean/English name, short name or common Korean nickname, spacing ignored. Tapping an item shows whether the flea or a trader pays more, where to buy it, and which quests and hideout levels still need it. 7-day trend and price alerts (🔔) |
 | Value Ranking | Top 50 by value per slot — what to grab in a raid. Toggle for real profit (fees excluded) |
-| Risers/Fallers | Top 20 each by 48-hour change rate (low-price noise filtered out) |
+| Risers/Fallers | Top 20 each by 48-hour change rate (average price ₽10,000+, 10+ listings only) |
 | Money Making | Real-time profit ranking for crafts and barters + key value-for-money (linked to your hideout station levels) |
-| Ammo Comparison | 195 rounds — caliber filter, sorting by damage/penetration/armor damage/price + a color chart of penetration effectiveness per armor class |
+| Ammo Comparison | All rounds — find by gun (e.g. M4A1) or round name, caliber filter, which trader sells it and for how much, sorting by damage/penetration/armor damage/price + a color chart of penetration effectiveness per armor class |
 
 ### 🔫 Modding
 | Tab | Description |
@@ -52,14 +55,14 @@ Features are organized into 5 groups of tabs. `Ctrl+K` lets you quickly search a
 ### 🗺️ Maps
 | Tab | Description |
 |---|---|
-| Maps | Per-map raid/player-count/boss/required-key info + extraction lists by faction |
+| Maps | Per-map raid/player-count/boss/required-key info + extraction lists by faction, and an in-site map with extracts marked per floor |
 
 > Also: PWA (add to home screen, offline cache), localStorage data backup export/import, full mobile support.
 
 ## How It Works — No Server, Zero Operating Cost
 
 ```
-[Visitor's browser] ──direct calls──> api.tarkov.dev/graphql (free public API)
+[Visitor's browser] ──direct calls──> json.tarkov.dev (free public API)
        │
        └─ GitHub Pages (static hosting)
               ▲
@@ -67,8 +70,8 @@ Features are organized into 5 groups of tabs. `Ctrl+K` lets you quickly search a
 [GitHub Actions] ── collect news & community posts → rule-based sorting & dedup → briefing JSON
 ```
 
-- **Prices**: the visitor's browser calls the [tarkov.dev](https://tarkov.dev/api/) public API directly — no server, no keys, no cost
-- **Briefing**: GitHub Actions collects the EFT wiki changelog, Reddit (top posts + bug reports), new YouTube videos, and Steam news every day, sorts it with rules (patch / caution / guides / community / videos), removes duplicates, marks what is new since yesterday, and commits it as static JSON — fully automated with no human involvement. A weekly meta report is also published every Monday
+- **Prices**: the visitor's browser calls the [tarkov.dev](https://tarkov.dev/api/) public API directly — no server, no keys, no cost. Data already received is shown first and replaced by fresh prices in the background; if the connection drops, the site says how old the prices are
+- **Briefing**: GitHub Actions collects the EFT wiki changelog, Reddit (top posts + bug reports), new YouTube videos, and Steam news every day, sorts it with rules (patch / caution / guides / community / videos), removes duplicates, marks what is new since yesterday, and commits it as static JSON — fully automated with no human involvement. A weekly report is also published every Monday
 - It does not depend on any external AI provider (switched to rule-based curation after GitHub Models was retired in 2026-08), so no day goes without a briefing
 
 For the detailed design, see [docs/DESIGN.md](docs/DESIGN.md); for the briefing data format, see [docs/briefing-schema.md](docs/briefing-schema.md).
@@ -99,6 +102,7 @@ A. The official news page is a JS-rendered SPA whose internal API returns 403, m
 npm install   # first time only
 npm run dev   # dev server (http://localhost:5173)
 npm run build # production build
+npm test      # rule tests (no network)
 ```
 
 Pushing to main triggers automatic build and deployment via GitHub Actions.
@@ -116,7 +120,7 @@ The briefing pipeline can be tested by manually running the `daily-briefing` wor
 ## Disclaimer
 
 - This project is an **unofficial**, fan-made tool with no relationship to Battlestate Games, and no affiliation, endorsement, or sponsorship of any kind. All rights to Escape from Tarkov™ and related trademarks, game data, and images belong to Battlestate Games Limited and the respective rights holders.
-- **The daily briefing is an AI-generated summary.** It may contain inaccurate or outdated information; for accurate details, check the original source of each item. In-game decisions made using information on this site (including prices and guides), and their consequences, are the user's own responsibility.
+- **The daily briefing consists of excerpts from original sources, collected and sorted automatically.** It may contain inaccurate or outdated information; for accurate details, check the original source of each item. In-game decisions made using information on this site (including prices and guides), and their consequences, are the user's own responsibility.
 - Price data reflects the point in time at which tarkov.dev provides it and may differ from actual in-game prices.
 - Map images and quest marker coordinates are based on community-made data and may differ from actual in-game locations depending on game patches. Some objectives have no coordinates in the API and are not shown as markers (noted on screen).
 - Upon request from a rights holder (Battlestate Games or an original content creator), the relevant content will be promptly modified or removed. Contact: GitHub Issues
