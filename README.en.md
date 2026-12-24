@@ -1,131 +1,141 @@
-# Tarkov Companion 🎯
+<img src="docs/readme/banner_en.png" width="100%" alt="tarkov-companion — Korean prices · quests · maps and a daily briefing for the game Tarkov. Solo · Jun – Dec 2026 · built with AI coding tools · unofficial fan project. 196 daily briefings (Jun 11 – Dec 23, no day missed), 12 tabs (briefing · quests · prices · modding · maps), 55 tests pass (npm test, run 2026-12-24). On the right: an item search result screen">
 
-🇰🇷 [한국어](README.md) · 🇬🇧 English
+<div align="center">
 
-[![Daily Briefing](https://github.com/MoriochoRadio/tarkov-companion/actions/workflows/daily-briefing.yml/badge.svg)](https://github.com/MoriochoRadio/tarkov-companion/actions/workflows/daily-briefing.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Deploy](https://github.com/MoriochoRadio/tarkov-companion/actions/workflows/deploy.yml/badge.svg)](https://github.com/MoriochoRadio/tarkov-companion/actions/workflows/deploy.yml) [![Daily Briefing](https://github.com/MoriochoRadio/tarkov-companion/actions/workflows/daily-briefing.yml/badge.svg)](https://github.com/MoriochoRadio/tarkov-companion/actions/workflows/daily-briefing.yml) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 
-A Korean-language companion web app for Escape From Tarkov players.
-Flea market prices, value-for-money analysis, quests and maps, plus a **daily briefing published automatically every morning at 9 AM**.
+**Live site → [moriochoradio.github.io/tarkov-companion](https://moriochoradio.github.io/tarkov-companion/)**
 
-**▶ Site: https://moriochoradio.github.io/tarkov-companion/**
+[한국어](README.md) | **English**
 
-> ⚠️ This is an **unofficial**, fan-made tool. It has no relationship or affiliation with Battlestate Games whatsoever, and is a non-commercial project with no ads, sponsorships, or paid features. ([Full disclaimer](#disclaimer))
+</div>
 
-![Hero intro — first visit](docs/images/hero-desktop.png)
+> [!IMPORTANT]
+> A Korean-language web tool for players of the online game Escape From Tarkov, run by one person as an unofficial fan project. It has no relationship or affiliation with Battlestate Games, and has no ads or paid features. The code was made with an AI coding tool (Claude Code); what I did and what AI did are listed [below](#work-split-with-ai).
 
-| Desktop | Mobile |
+## At a glance
+
+<table>
+<tr><th width="130" align="left">Intent</th><td>Show Tarkov's in-game item prices · quests · maps in Korean and gather the day's game news in one place, with no server and no running cost</td></tr>
+<tr><th align="left">Period · Team</th><td>Jun – Dec 2026 · solo · personal fan project (117 of the 151 non-bot commits fall in the first ten days; the rest is outage response · collection quality cleanup · a usability rework)</td></tr>
+<tr><th align="left">Stack</th><td>React 19 · TypeScript · Vite · three.js (3D weapon viewer on the first-visit screen) · GitHub Actions · GitHub Pages · tarkov.dev public API</td></tr>
+<tr><th align="left">My role</th><td><b>Set the "everything free · no server" constraint and handed the work to an AI coding tool, passed on feature requests and a friend's feedback, and decided what to fix or roll back after seeing the results</b></td></tr>
+<tr><th align="left">Key results</th><td><b>196 daily briefings</b> with no day missed (2026-06-11 – 12-23)<br><b>12 tabs</b> in 5 groups (briefing · quest tools · price tools · modding (combining gun parts) · maps) deployed on GitHub Pages<br><b>55 tests</b> for briefing rules and screen logic pass (run 2026-12-24)</td></tr>
+</table>
+
+<p align="center">
+<a href="#1-why-i-built-it">Why I built it</a> ·
+<a href="#2-what-it-does">What it does</a> ·
+<a href="#3-how-i-built-it">How I built it</a> ·
+<a href="#4-results-and-limits">Results and limits</a> ·
+<a href="#5-review">Review</a> ·
+<a href="#code-and-running-it">Code and running it</a>
+</p>
+
+## 1. Why I built it
+
+The price and quest tools that Escape From Tarkov players use are mostly in English, and patch and community news is spread across the wiki, Reddit and video channels. It had to be readable in Korean in one place, and since one person runs it, it had to cost no money and need no upkeep.
+
+| Problem | Today | This project |
+|---|---|---|
+| **Language** | Price · quest tools and the wiki are mostly in English | Shows item · quest names in Korean and searches by Korean, English or nickname |
+| **Scattered&nbsp;news** | Patch notes · bug reports · new videos sit separately on the wiki · Reddit · YouTube · Steam | Collects them once a day, sorts them by rules, removes duplicates and puts them on one screen |
+| **Running&nbsp;cost** | A server or a paid API brings cost and things to manage | The visitor's browser calls a public API directly, and only GitHub Pages · Actions are used, so there is no server |
+
+## 2. What it does
+
+When the site opens, the visitor's browser fetches data such as prices · quests · extract (the point where a player leaves a raid) coordinates from the tarkov.dev public API and shows it in 12 tabs (the 10 map drawings are stored in the repository), and the first screen shows the briefing that GitHub Actions collected that day. Progress is saved in the browser without a login.
+
+<img src="docs/readme/screens_en.png" width="100%" alt="Three real screens (phone width, captured 2026-12-24; the screens themselves are in Korean). 1 Before the raid: game server status, active quests, watched prices and time left until each trader restocks. 2 Item search: searching the Korean nickname for Salewa shows the Salewa first aid kit with a flea market average of 38,769 roubles, 35,052 roubles net after the fee, and a note that the flea market pays 27,357 roubles more than a trader. 3 Map: extracts marked by faction (PMC · Scav · shared) on the Customs map">
+
+<p align="center"><sub>The 2026-12-23 commit, built locally for production and opened at phone width (360px). Prices are the values at capture time.</sub></p>
+
+| User | What they can do |
 |---|---|
-| ![Desktop — today's briefing](docs/images/desktop.png) | ![Mobile — ammo comparison cards](docs/images/mobile.png) |
+| **Player&nbsp;about&nbsp;to&nbsp;start&nbsp;a&nbsp;raid&nbsp;(one&nbsp;match)** | Check server status · trader restock times · the day's briefing, see whether to sell an item on the flea market (the player-to-player market) or to a trader, compare ammo penetration |
+| **Player&nbsp;doing&nbsp;quests** | Check the conditions and prerequisite quests, pick quests to do together on one map and see their markers · extracts on the map, track how many items are still needed |
+| **PvE · season&nbsp;player** | Switching the game mode (PvP · PvE · season server) at the top changes prices · quests to that server and keeps progress separately |
 
-## Features
+## 3. How I built it
 
-Features are organized into 5 groups of tabs. `Ctrl+K` lets you quickly search and jump from any tab, and every tab, quest, map and search has its own URL, so links can be shared and a refresh keeps your place.
+There is no server. The visitor's browser fetches prices · quests · map coordinates straight from a public API, and GitHub Actions builds the briefing as a file once a day and commits it to the repository, which the site only reads. Scheduled runs are sometimes dropped for a whole day, so the run is spread over 6 times a day and skipped when the day's file already exists (on a day when a source failed it is not skipped and collects again).
 
-Pick **PvP, PvE or Season** at the top to switch prices and quests to that server. Progress is stored separately per mode.
-
-### 📋 Briefing
-| Tab | Description |
-|---|---|
-| Before the Raid | Top of the first screen — game server status, quests in progress, prices of starred items, time until traders restock |
-| Today's Briefing | Patch notes, bug reports, community posts, and new videos collected and sorted automatically every day at 9 AM (KST). Past dates and weekly reports are also available |
-
-### 🗺️ Quest Tools
-| Tab | Description |
-|---|---|
-| Quests | A browser for 500+ quests based on tarkov.dev — trader/map/level filters, Korean/English search, objectives, rewards, prerequisite/follow-up chains, and what is needed to accept the quest (level, trader loyalty, reputation). Includes a separate walkthrough for the 1.0 storyline chapters |
-| My Progress | Unified checklist, hideout, items per quest, FIR operations and tracker. FIR operations is a split-screen view — on the left, pick trader quests (with an owned-count stepper per required item) or hideout stations (expandable per-level requirements) and press "Cleared" / "Built", and that FIR demand instantly disappears from the categorized (gear, junkbox, food, medical, misc) junkbox grid on the right. Owned counts sync to a single store no matter which side you change them from (tile positions stay fixed when quantities change). |
-| Planner | "Push everything in one raid" — multi-select quests per map → objectives grouped by type + a bring-along bag + **marker overlay on the map** (clicking a marker shows the objective description and required keys; keys can be tapped to jump to item search) |
-| Unlocks | A reverse index from item → the quest that unlocks it, plus the full prerequisite quest chain (in progression order) |
-
-### 💰 Market Tools
-| Tab | Description |
-|---|---|
-| Item Search | Search by Korean/English name, short name or common Korean nickname, spacing ignored. Tapping an item shows whether the flea or a trader pays more, where to buy it, and which quests and hideout levels still need it. 7-day trend and price alerts (🔔) |
-| Value Ranking | Top 50 by value per slot — what to grab in a raid. Toggle for real profit (fees excluded) |
-| Risers/Fallers | Top 20 each by 48-hour change rate (average price ₽10,000+, 10+ listings only) |
-| Money Making | Real-time profit ranking for crafts and barters + key value-for-money (linked to your hideout station levels) |
-| Ammo Comparison | All rounds — find by gun (e.g. M4A1) or round name, caliber filter, which trader sells it and for how much, sorting by damage/penetration/armor damage/price + a color chart of penetration effectiveness per armor class |
-
-### 🔫 Modding
-| Tab | Description |
-|---|---|
-| Modding | Recommended weapon builds by level — expand a card and, like the in-game modding screen, see a callout diagram of parts around the weapon image + the cheapest place to buy each part (trader vs flea), two total-cost figures ("traders only" / "flea included"), ergo/recoil adjustments, and recommended ammo. Clicking a part jumps to item search. A separate mode for browsing parts directly is also provided |
-
-### 🗺️ Maps
-| Tab | Description |
-|---|---|
-| Maps | Per-map raid/player-count/boss/required-key info + extraction lists by faction, and an in-site map with extracts marked per floor |
-
-> Also: PWA (add to home screen, offline cache), localStorage data backup export/import, full mobile support.
-
-## How It Works — No Server, Zero Operating Cost
-
+```mermaid
+flowchart LR
+    G[Set constraints · requests<br/>everything free · no server] --> A
+    S[Wiki · Reddit · YouTube · Steam<br/>public feeds] --> A[Daily collection · rule sorting<br/>GitHub Actions]
+    A --> J[Briefing JSON<br/>committed to the repo]
+    J --> P[Build · deploy<br/>GitHub Pages]
+    P --> B[Visitor's browser<br/>React screens, 12 tabs]
+    T[tarkov.dev public API<br/>prices · quests · coordinates] --> B
+    B --> L[Progress<br/>saved in the browser]
+    B --> R[Use it and decide<br/>fix · roll back]
+    classDef mine fill:#FFFFFF,stroke:#C8322B,stroke-width:3px,color:#C8322B
+    classDef plain fill:#FFFFFF,stroke:#9AA0A8,stroke-width:1px,color:#2B3038
+    class G,R mine
+    class S,A,J,P,B,T,L plain
 ```
-[Visitor's browser] ──direct calls──> json.tarkov.dev (free public API)
-       │
-       └─ GitHub Pages (static hosting)
-              ▲
-              │ commit → auto deploy (daily 09:00 KST)
-[GitHub Actions] ── collect news & community posts → rule-based sorting & dedup → briefing JSON
-```
 
-- **Prices**: the visitor's browser calls the [tarkov.dev](https://tarkov.dev/api/) public API directly — no server, no keys, no cost. Data already received is shown first and replaced by fresh prices in the background; if the connection drops, the site says how old the prices are
-- **Briefing**: GitHub Actions collects the EFT wiki changelog, Reddit (top posts + bug reports), new YouTube videos, and Steam news every day, sorts it with rules (patch / caution / guides / community / videos), removes duplicates, marks what is new since yesterday, and commits it as static JSON — fully automated with no human involvement. A weekly report is also published every Monday
-- It does not depend on any external AI provider (switched to rule-based curation after GitHub Models was retired in 2026-08), so no day goes without a briefing
+<p align="center"><sub>Thick red border = steps I set and decided · gray = automated steps built with an AI coding tool, and outside public data</sub></p>
 
-For the detailed design, see [docs/DESIGN.md](docs/DESIGN.md); for the briefing data format, see [docs/briefing-schema.md](docs/briefing-schema.md).
+### Work split with AI
 
-## Why I Built It This Way — Technical Choices Q&A
+| | Work |
+|---|---|
+| **AI&nbsp;coding&nbsp;tools** | Writing the screens · collection scripts · workflows · tests, investigating outages and comparing alternatives, measuring performance under low-end conditions, keeping the step-by-step design log (`docs/DESIGN.md`) |
+| **Me** | Setting the "everything free · no server" constraint and handing the work over (it is written in `CLAUDE.md`), setting the feature requirements and passing on feedback from a friend who uses the site, deciding after seeing the results (removing a screen texture effect · rolling back a redesign · one failure alert per outage) |
 
-**Q. Why a static site with no server?**
-A. "Everything must be free" was this project's first constraint. Prices come from the visitor's browser calling the tarkov.dev public API directly, and hosting is GitHub Pages — so servers, API keys, and operating costs are all zero, with no infrastructure to manage.
+<table>
+<tr><th width="90" align="left">Situation</th><td>From 2026-11-19 Reddit blocked its post feeds (RSS) for clients without a login (HTTP 404), so collection failed on every run for 28 days, but the workflow runs showed "success" (the only failure in those 28 days came from the deploy-trigger step) and it went unnoticed. The screen kept showing posts collected on 11-18 with a "collection failed" label.</td></tr>
+<tr><th align="left">Action</th><td>On 2026-12-16 the cause was found with the AI coding tool by comparing run logs with the stored briefings. Old posts are now carried over only once, candidate addresses are tried in turn, and a check step now <b>ends the run as "failed" on the third straight day of failure so that an email is sent</b>.</td></tr>
+<tr><th align="left">Result</th><td>The Reddit slot of the briefing now shows a <b>collection-failed notice</b> instead of old posts, and these rules are fixed by tests (33 then, 55 passing now). The alert step has only been checked by tests; the outage was already past day 3 when it was added, so it has never fired. Reddit collection itself <b>has not been restored</b> (35 days as of 2026-12-23).</td></tr>
+</table>
 
-**Q. Why React + TypeScript + Vite?**
-A. A standard-stack choice premised on single-person maintenance. The build command includes `tsc --noEmit` so that any type error fails the deployment itself, and deploying under a GitHub Pages subpath is solved with a single Vite `base` setting.
+## 4. Results and limits
 
-**Q. Why is there no AI summary in the briefing?**
-A. It originally used GitHub Models (called for free with Actions' default `GITHUB_TOKEN`), but that service was fully retired on 2026-07-30. With no suitable replacement that keeps the "everything free, no external accounts" principle, the briefing was settled on rule-based curation instead of AI: sections come from the collector's feed labels (bugs & PSAs → caution, guides & tips → tips), duplicates are removed by URL, and items are marked new by comparing with yesterday's briefing. The trade-off is that English excerpts are shown as-is rather than translated into Korean.
+| Item | Result |
+|---|---|
+| Daily&nbsp;briefing | **196 days**, no day missed (2026-06-11 – 12-23; day one was generated with an AI tool and committed manually · 195 days published automatically by the workflow) · 1,944 item slots summed over days (repeats included; 1,338 unique links) |
+| Automated&nbsp;runs | **1,157 of all 1,159** briefing workflow runs succeeded · 2 failed, and 403 of 407 deploy workflow runs succeeded (GitHub run records, checked 2026-12-24) |
+| Screens | 12 tabs · 3 game modes (PvP · PvE · season) · 10 maps · 470 AI-translated quest guides |
+| Tests&nbsp;·&nbsp;build | `npm test` **55 pass** · `npm run build` passes (run locally 2026-12-24) |
 
-**Q. Why register as many as 6 GitHub Actions crons?**
-A. Because in production I experienced GitHub's schedule events being dropped entirely for two consecutive days (2026-06-12 and 13). Avoiding on-the-hour times (the congested slots) wasn't enough, and there were days when all 3 crons bunched in the morning died together, so I spread 6 crons across the whole day from 09:00 to 20:00. A guard step at the very front of the workflow makes it idempotent ("skip if today's briefing already exists"), so no matter how many backup crons there are, duplicate generation and redeploy costs are zero.
+> [!WARNING]
+> **Limits** — No visit data is collected, so how much the site is actually used is unknown. A "successful" run includes backup runs skipped because the day's briefing already existed, runs that retried a missing source and failed to get it again, and days published with a source missing: Reddit has not been collected since 2026-11-19 (35 days as of 12-23), and for the 20 days of 2026-07-31 – 08-19 the AI summary service then in use was gone and only grouped original excerpts were published, without a summary. Briefing excerpts stay in the original English, and the AI-translated quest guides are not extended to new quests. Prices are the values tarkov.dev provided at that moment and can differ from in-game prices.
 
-**Q. Why localStorage for user data instead of login?**
-A. With no server, self-hosted login is a non-starter, and I concluded that free BaaS offerings push quotas, key management, privacy liability, and vendor lock-in onto a one-person free project — so I decided not to build it. Instead, `navigator.storage.persist()` prevents the browser's automatic storage cleanup, and JSON file backup export/import supports moving between devices.
+## 5. Review
 
-**Q. Why collect patch notes from the wiki changelog instead of the official news?**
-A. The official news page is a JS-rendered SPA whose internal API returns 403, making automated collection impossible (confirmed 2026-06-11). So instead I collect the EFT wiki changelog — where official patch notes are recorded — via the MediaWiki API.
+Three outside services this project relied on went away or were blocked during operation (GitHub Models, used for AI summaries, retired · the older tarkov.dev API went down · Reddit post feeds blocked); when AI summaries stopped, the briefing moved to **rule-based sorting that runs entirely inside the repository, with no outside account or key** instead of another free AI service. After Reddit collection failed for 28 days while runs were marked "success", a step was added that checks the published content instead of the run result; whether to get Reddit back by registering an app (OAuth) is still undecided.
 
-## Local Development
+**If I did it again**, I would check from day one whether each source was actually received today, and raise an alert as soon as one stays empty for a few days.
+
+## Code and running it
+
+| Location | Contents |
+|---|---|
+| [`src/features/`](src/features/) | Screens per tab (briefing · quests · planner · prices · modding · maps) |
+| [`src/api/`](src/api/) · [`src/lib/`](src/lib/) | tarkov.dev JSON API client · logic outside the screens such as routing · search · storage |
+| [`scripts/`](scripts/) | Briefing collection · sorting · weekly report · validation scripts; tests are in [`scripts/tests/`](scripts/tests/) |
+| [`.github/workflows/`](.github/workflows/) | Daily briefing · weekly report · Pages deploy · quest guide · story guide generation (these two are manual-run only and stopped after the AI summary service was retired) |
+| [`public/data/`](public/data/) | Published briefings · weekly reports · quest guides as JSON |
 
 ```bash
-npm install   # first time only
-npm run dev   # dev server (http://localhost:5173)
-npm run build # production build
-npm test      # rule tests (no network)
+npm ci
+npm run dev     # dev server (http://localhost:5173/tarkov-companion/)
+npm test        # briefing rule · screen logic tests (no network)
+npm run build   # type check + production build
 ```
 
-Pushing to main triggers automatic build and deployment via GitHub Actions.
-The briefing pipeline can be tested by manually running the `daily-briefing` workflow (workflow_dispatch) from the Actions tab.
+Needs Node.js 22 or later (22.18 or later for the tests) and no API key. All four commands were run with Node 24.19 on 2026-12-24.
 
-## Data Sources & Credits
+## More
 
-- Price/item data and icons: [tarkov.dev](https://tarkov.dev/) — a free, open-source community API. This site does not store the data; the visitor's browser queries it directly
-- Patch notes: [Escape from Tarkov Wiki (Fandom) changelog](https://escapefromtarkov.fandom.com/wiki/Changelog) — wiki text content is licensed under [CC BY-SA](https://www.fandom.com/licensing), and briefings summarize/quote it with source links
-- Community trends: [r/EscapefromTarkov](https://www.reddit.com/r/EscapefromTarkov/) — based on the public RSS feed. Rights to each post belong to its author; briefings provide only short summaries with links to the originals
-- New videos: public RSS from YouTube channels (노잼망겜, 유우양, Pestily, LVNDMARK) — only titles and links are included; rights to each video belong to its channel
-- Official news: Steam news public RSS
-- Map SVGs: [The Hideout community — tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps) ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) · coordinate transform metadata: [the-hideout/tarkov-dev](https://github.com/the-hideout/tarkov-dev) maps.json (MIT) — details in [`public/maps/LICENSE.md`](public/maps/LICENSE.md). **This site is a non-commercial fan project with no ads, sponsorships, or paid features; it complies with the NC (non-commercial) condition and will not be commercialized for as long as it uses these assets.** Quest markers are drawn only as runtime overlays, so no derivative map files are created
+| Document | Contents |
+|---|---|
+| [Full&nbsp;project&nbsp;notes](docs/프로젝트_기록.md) | The entire previous README (features per tab · technical choices Q&A · data sources · disclaimer · license, in Korean) |
+| [Design&nbsp;log](docs/DESIGN.md) | Decisions · outages · measurements over 50 phases (in Korean) |
+| [Briefing&nbsp;data&nbsp;format](docs/briefing-schema.md) | JSON structure of the briefing · weekly report (in Korean) |
+| [Agent&nbsp;instructions](CLAUDE.md) | Constraints and working rules the AI coding tool follows (in Korean) |
+| [Map&nbsp;license](public/maps/LICENSE.md) | Source of the map SVGs and the non-commercial condition |
 
-## Disclaimer
-
-- This project is an **unofficial**, fan-made tool with no relationship to Battlestate Games, and no affiliation, endorsement, or sponsorship of any kind. All rights to Escape from Tarkov™ and related trademarks, game data, and images belong to Battlestate Games Limited and the respective rights holders.
-- **The daily briefing consists of excerpts from original sources, collected and sorted automatically.** It may contain inaccurate or outdated information; for accurate details, check the original source of each item. In-game decisions made using information on this site (including prices and guides), and their consequences, are the user's own responsibility.
-- Price data reflects the point in time at which tarkov.dev provides it and may differ from actual in-game prices.
-- Map images and quest marker coordinates are based on community-made data and may differ from actual in-game locations depending on game patches. Some objectives have no coordinates in the API and are not shown as markers (noted on screen).
-- Upon request from a rights holder (Battlestate Games or an original content creator), the relevant content will be promptly modified or removed. Contact: GitHub Issues
-
-## License
-
-The **source code** in this repository may be freely used, modified, and distributed under the [MIT License](LICENSE).
-However, the MIT License does not apply to externally sourced game data, icons, or wiki/community content; the rights to those belong to the respective rights holders listed under "Data Sources" above.
+<sub>Data [tarkov.dev](https://tarkov.dev/) · patch notes [EFT Wiki](https://escapefromtarkov.fandom.com/wiki/Changelog) (CC BY-SA) · maps [tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps) (CC BY-NC-SA 4.0) · code [MIT](LICENSE) · unofficial, non-commercial fan project unrelated to Battlestate Games</sub>
