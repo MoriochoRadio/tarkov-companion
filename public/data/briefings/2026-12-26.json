@@ -1,8 +1,21 @@
 {
   "date": "2026-12-26",
-  "generatedAt": "2026-12-26T00:57:00.989+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-26T02:58:01.896+09:00",
+  "headline": "TarkovTV on December 26!",
   "sections": [
+    {
+      "type": "news",
+      "title": "Steam 공식 소식",
+      "items": [
+        {
+          "title": "TarkovTV on December 26!",
+          "summary": "Watch the next episode of TarkovTV LIVE on December 26 at 2:00 PM GMT / 09:00 AM EST. The podcast will be focused on the UNTAR Control season and future plans. See you on: https://www.twitch.tv/battlestategames",
+          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144161207",
+          "source": "Steam 뉴스",
+          "isNew": true
+        }
+      ]
+    },
     {
       "type": "community",
       "title": "Reddit (오늘 수집 실패)",
