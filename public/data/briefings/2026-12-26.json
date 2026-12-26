@@ -1,8 +1,21 @@
 {
   "date": "2026-12-26",
-  "generatedAt": "2026-12-26T18:08:01.628+09:00",
-  "headline": "TarkovTV on December 26!",
+  "generatedAt": "2026-12-26T20:47:00.824+09:00",
+  "headline": "패치 1.4.0.0 (26 December 2026)",
   "sections": [
+    {
+      "type": "news",
+      "title": "패치노트 (EFT 위키)",
+      "items": [
+        {
+          "title": "패치 1.4.0.0 (26 December 2026)",
+          "summary": "UNTAR Control. UNTAR soldiers are present on locations. They are hostile toward all Scavs and PMCs who violate their rules. UNTAR controls designated areas, stores supplies in caches, and delivers supplies via airdrops.\nTough Times. Access to extracts is limited. At the start of the season, the Player Scav respawn timer is significantly increased.\nSupply Shortage. Medical supplies, provisions, la…",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.4.0.0_(26_December_2026)",
+          "source": "EFT 위키 체인지로그",
+          "isNew": true
+        }
+      ]
+    },
     {
       "type": "news",
       "title": "Steam 공식 소식",
