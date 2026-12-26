@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "generatedAt": "2026-12-26T16:48:22.220+09:00",
+  "generatedAt": "2026-12-26T18:08:01.628+09:00",
   "headline": "TarkovTV on December 26!",
   "sections": [
     {
@@ -25,10 +25,33 @@
           "summary": "오늘 안에 자동으로 다시 시도합니다. 성공하면 이 자리에 오늘 글이 표시됩니다."
         }
       ]
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "타르코프 시즌2 기념 임시 방송 | UN군 통제 | 146일만에 복귀",
+          "url": "https://www.youtube.com/watch?v=cBnOZ7c8h_o",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
+        {
+          "title": "ESCAPE FROM TARKOV - SEASON 2 TOMORROW",
+          "url": "https://www.youtube.com/watch?v=di5D-6s8GNs",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
+        {
+          "title": "Is THIS the most BROKEN STRAT in Labs? - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=LY-TUh0-Jng",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
     }
   ],
   "degraded": [
-    "reddit",
-    "youtube"
+    "reddit"
   ]
 }
