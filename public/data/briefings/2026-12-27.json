@@ -1,6 +1,6 @@
 {
   "date": "2026-12-27",
-  "generatedAt": "2026-12-27T02:00:01.691+09:00",
+  "generatedAt": "2026-12-27T14:45:21.813+09:00",
   "headline": "패치 1.4.0.0.49581 (26 December 2026)",
   "sections": [
     {
@@ -20,6 +20,13 @@
       "type": "news",
       "title": "Steam 공식 소식",
       "items": [
+        {
+          "title": "Winter Twitch Drops Campaign!",
+          "summary": "As tradition holds, we are launching the winter Twitch Drops campaign! During the holidays, you can look forward to streams from your favorite creators, broadcasts on the official BSG channel featuring giveaways and activities, and most importantly — in-game rewards. The campaign consists of two parts: global Drops for watch time and an exclusive reward for paid subscriptions. Global Twitch Drops",
+          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144161428",
+          "source": "Steam 뉴스",
+          "isNew": true
+        },
         {
           "title": "Update 1.4.0.0",
           "summary": "Season 2: UNTAR Control The second season of Escape from Tarkov, UNTAR Control, has begun. The season focuses on the UNTAR contingent in the Norvinsk region. Players can take part in preparations for a large-scale operation to evacuate civilians from Tarkov, as well as gain access to exclusive trader offers and rewards. UNTAR Control tasks are only available in PvP Season game mode. https://youtu.",
@@ -52,20 +59,17 @@
         {
           "title": "타르코프 시즌2 첫날",
           "url": "https://www.youtube.com/watch?v=3I777FiWN_A",
-          "source": "YouTube 유우양",
-          "isNew": true
+          "source": "YouTube 유우양"
         },
         {
           "title": "무전기 없이 스캐브 잡으면 UN군까지 적이 됩니다｜타르코프 시즌 2 패치노트",
           "url": "https://www.youtube.com/watch?v=Wb8IG1-g684",
-          "source": "YouTube 유우양",
-          "isNew": true
+          "source": "YouTube 유우양"
         },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=pWiMq9aIiio",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
+          "source": "YouTube LVNDMARK"
         }
       ]
     }
