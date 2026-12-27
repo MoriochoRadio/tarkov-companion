@@ -1,6 +1,6 @@
 {
   "date": "2026-12-27",
-  "generatedAt": "2026-12-27T18:31:02.438+09:00",
+  "generatedAt": "2026-12-27T20:54:02.413+09:00",
   "headline": "패치 1.4.0.0.49581 (26 December 2026)",
   "sections": [
     {
@@ -57,6 +57,12 @@
       "title": "신규 영상",
       "items": [
         {
+          "title": "시즌2 개막, 드디어 추가된 GPS | 업적 보상 올 클리어 공략 | 같이 못 고르는 특성 퍽 47쌍 | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=iPNcvO64j_Q",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
+        {
           "title": "타르코프 시즌2 첫날 (신맵을 열어보아요)",
           "url": "https://www.youtube.com/watch?v=3I777FiWN_A",
           "source": "YouTube 유우양",
@@ -66,6 +72,12 @@
           "title": "무전기 없이 스캐브 잡으면 UN군까지 적이 됩니다｜타르코프 시즌 2 패치노트",
           "url": "https://www.youtube.com/watch?v=Wb8IG1-g684",
           "source": "YouTube 유우양",
+          "isNew": true
+        },
+        {
+          "title": "Taking the AUG to Night Customs - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=9XbdXg_KVPc",
+          "source": "YouTube LVNDMARK",
           "isNew": true
         },
         {
