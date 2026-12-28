@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
-  "generatedAt": "2026-12-29T04:24:00.954+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-29T06:43:01.357+09:00",
+  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -47,6 +47,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "Streets of Tarkov Early Wipe is Something Else..",
+          "url": "https://www.youtube.com/watch?v=iwpg7Osbnr0",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=yD1lfVyyOWk",
