@@ -1,7 +1,7 @@
 {
   "date": "2026-12-28",
-  "generatedAt": "2026-12-28T15:27:24.353+09:00",
-  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-28T17:45:01.473+09:00",
+  "headline": "오늘의 소식 — 신규 영상 4건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -54,14 +54,28 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "신맵 열려면 칼이 3개 필요한데 왜 2개만 교환돼요? [타르코프 시즌2 첫날]",
+          "title": "타르코프 시즌2 인터체인지 공략｜UN 대처법부터 신규 탈출구 사용법까지",
+          "url": "https://www.youtube.com/watch?v=T1_T7qis_0k",
+          "source": "YouTube 유우양",
+          "isNew": true
+        },
+        {
+          "title": "신맵 빨리 보려다 5시간 만에 퀘스트를 처음부터 다시 밀었습니다 [타르코프 시즌2]",
           "url": "https://www.youtube.com/watch?v=GLjKyFs-tyc",
-          "source": "YouTube 유우양"
+          "source": "YouTube 유우양",
+          "isNew": true
         },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=uS_UbTSEBDc",
-          "source": "YouTube LVNDMARK"
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
+        {
+          "title": "Lvndmark's FIRST RAIDS on Season 2 of Tarkov!",
+          "url": "https://www.youtube.com/watch?v=naACXVhfhdU",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
         }
       ]
     }
