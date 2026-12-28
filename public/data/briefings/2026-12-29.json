@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T04:24:00.954+09:00",
+  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "sections": [
+    {
+      "type": "news",
+      "title": "패치노트 (EFT 위키)",
+      "items": [
+        {
+          "title": "패치 1.4.0.0.49581 (26 December 2026)",
+          "summary": "UNTAR Control. UNTAR soldiers are present on locations. They are hostile toward all Scavs and PMCs who violate their rules. UNTAR controls designated areas, stores supplies in caches, and delivers supplies via airdrops.\nTough Times. Access to extracts is limited. At the start of the season, the Player Scav respawn timer is significantly increased.\nSupply Shortage. Medical supplies, provisions, la…",
+          "url": "https://escapefromtarkov.fandom.com/wiki/Changelog#1.4.0.0.49581_(26_December_2026)",
+          "source": "EFT 위키 체인지로그"
+        }
+      ]
+    },
+    {
+      "type": "news",
+      "title": "Steam 공식 소식",
+      "items": [
+        {
+          "title": "Winter Twitch Drops Campaign!",
+          "summary": "As tradition holds, we are launching the winter Twitch Drops campaign! During the holidays, you can look forward to streams from your favorite creators, broadcasts on the official BSG channel featuring giveaways and activities, and most importantly — in-game rewards. The campaign consists of two parts: global Drops for watch time and an exclusive reward for paid subscriptions. Global Twitch Drops",
+          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144161428",
+          "source": "Steam 뉴스"
+        },
+        {
+          "title": "Update 1.4.0.0",
+          "summary": "Season 2: UNTAR Control The second season of Escape from Tarkov, UNTAR Control, has begun. The season focuses on the UNTAR contingent in the Norvinsk region. Players can take part in preparations for a large-scale operation to evacuate civilians from Tarkov, as well as gain access to exclusive trader offers and rewards. UNTAR Control tasks are only available in PvP Season game mode. https://youtu.",
+          "url": "https://store.steampowered.com/news/app/3932890/view/759583093144161401",
+          "source": "Steam 뉴스"
+        }
+      ]
+    },
+    {
+      "type": "community",
+      "title": "Reddit (오늘 수집 실패)",
+      "items": [
+        {
+          "title": "Reddit에서 오늘 글을 가져오지 못했습니다 (Reddit이 비로그인 접근을 막음 HTTP 404)",
+          "summary": "오늘 안에 자동으로 다시 시도합니다. 성공하면 이 자리에 오늘 글이 표시됩니다."
+        }
+      ]
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
+          "url": "https://www.youtube.com/watch?v=yD1lfVyyOWk",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        }
+      ]
+    }
+  ],
+  "degraded": [
+    "reddit"
+  ]
+}
