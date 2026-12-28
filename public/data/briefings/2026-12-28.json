@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "generatedAt": "2026-12-28T17:45:01.473+09:00",
+  "generatedAt": "2026-12-28T23:33:01.267+09:00",
   "headline": "오늘의 소식 — 신규 영상 4건 · Reddit 수집 실패",
   "sections": [
     {
@@ -54,26 +54,26 @@
       "title": "신규 영상",
       "items": [
         {
+          "title": "타르코프 2027 분기별 로드맵 공개 | 기절/부활 시스템은 2분기 | 7년만에 등장하는 다리 방어구 | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=5oZht7oP0G8",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
+        {
           "title": "타르코프 시즌2 인터체인지 공략｜UN 대처법부터 신규 탈출구 사용법까지",
           "url": "https://www.youtube.com/watch?v=T1_T7qis_0k",
           "source": "YouTube 유우양",
           "isNew": true
         },
         {
-          "title": "신맵 빨리 보려다 5시간 만에 퀘스트를 처음부터 다시 밀었습니다 [타르코프 시즌2]",
-          "url": "https://www.youtube.com/watch?v=GLjKyFs-tyc",
-          "source": "YouTube 유우양",
+          "title": "I Can't Stop Using the NEW FAMAS G2.. - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=26FhuDiqeqI",
+          "source": "YouTube LVNDMARK",
           "isNew": true
         },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=uS_UbTSEBDc",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
-        },
-        {
-          "title": "Lvndmark's FIRST RAIDS on Season 2 of Tarkov!",
-          "url": "https://www.youtube.com/watch?v=naACXVhfhdU",
           "source": "YouTube LVNDMARK",
           "isNew": true
         }
