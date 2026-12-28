@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "generatedAt": "2026-12-28T00:37:01.141+09:00",
+  "generatedAt": "2026-12-28T15:27:24.353+09:00",
   "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
   "sections": [
     {
@@ -56,14 +56,12 @@
         {
           "title": "신맵 열려면 칼이 3개 필요한데 왜 2개만 교환돼요? [타르코프 시즌2 첫날]",
           "url": "https://www.youtube.com/watch?v=GLjKyFs-tyc",
-          "source": "YouTube 유우양",
-          "isNew": true
+          "source": "YouTube 유우양"
         },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=uS_UbTSEBDc",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
+          "source": "YouTube LVNDMARK"
         }
       ]
     }
