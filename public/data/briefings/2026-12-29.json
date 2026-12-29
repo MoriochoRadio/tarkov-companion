@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
-  "generatedAt": "2026-12-29T16:05:22.109+09:00",
-  "headline": "오늘의 소식 — Reddit 수집 실패",
+  "generatedAt": "2026-12-29T17:47:01.779+09:00",
+  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -40,6 +40,18 @@
         {
           "title": "Reddit에서 오늘 글을 가져오지 못했습니다 (Reddit이 비로그인 접근을 막음 HTTP 404)",
           "summary": "오늘 안에 자동으로 다시 시도합니다. 성공하면 이 자리에 오늘 글이 표시됩니다."
+        }
+      ]
+    },
+    {
+      "type": "videos",
+      "title": "신규 영상",
+      "items": [
+        {
+          "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
+          "url": "https://www.youtube.com/watch?v=N6y_sK7ufWs",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
         }
       ]
     }
