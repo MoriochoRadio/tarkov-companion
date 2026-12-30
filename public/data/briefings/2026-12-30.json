@@ -1,7 +1,7 @@
 {
   "date": "2026-12-30",
-  "generatedAt": "2026-12-30T17:28:01.348+09:00",
-  "headline": "오늘의 소식 — 신규 영상 3건 · Reddit 수집 실패",
+  "generatedAt": "2026-12-30T21:57:01.548+09:00",
+  "headline": "오늘의 소식 — 신규 영상 4건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -35,6 +35,12 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "타르코프 플리마켓은 1월 중순 오픈?  | 타르코프 UN군 적대 규칙 또 변경 | 환각을 쓰는 신규 보스·맵 공략 | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=60VG2i9_VjY",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
         {
           "title": "나 권총에서 여기까지 온 거야? | 타르코프 권총런",
           "url": "https://www.youtube.com/watch?v=go-MhiT0YeQ",
