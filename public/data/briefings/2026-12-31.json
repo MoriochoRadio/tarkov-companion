@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "generatedAt": "2026-12-31T17:30:01.252+09:00",
+  "generatedAt": "2026-12-31T22:16:01.921+09:00",
   "headline": "패치 1.4.0.1.49629 (30 December 2026)",
   "sections": [
     {
@@ -43,14 +43,20 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
-          "url": "https://www.youtube.com/watch?v=Mbjylvfu1ig",
+          "title": "솔큐로 UN군 쉽게 잡는 법! 해안선 날먹 파밍 노하우 ‘유엔런’ [타르코프]",
+          "url": "https://www.youtube.com/watch?v=IJF3aPwtkBI",
+          "source": "YouTube 유우양",
+          "isNew": true
+        },
+        {
+          "title": "HUNTING Players with the NEW FAMAS G2 - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=LjOHe0wa3fc",
           "source": "YouTube LVNDMARK",
           "isNew": true
         },
         {
-          "title": "Trying the NEW G3 Gun for the First Time - Escape From Tarkov",
-          "url": "https://www.youtube.com/watch?v=GIET5PVizXs",
+          "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
+          "url": "https://www.youtube.com/watch?v=Mbjylvfu1ig",
           "source": "YouTube LVNDMARK",
           "isNew": true
         }
