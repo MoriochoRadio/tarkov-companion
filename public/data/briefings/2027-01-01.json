@@ -1,6 +1,6 @@
 {
   "date": "2027-01-01",
-  "generatedAt": "2027-01-01T01:42:00.786+09:00",
+  "generatedAt": "2027-01-01T15:54:24.543+09:00",
   "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
   "sections": [
     {
@@ -44,8 +44,7 @@
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=cAHhn309M_E",
-          "source": "YouTube LVNDMARK",
-          "isNew": true
+          "source": "YouTube LVNDMARK"
         }
       ]
     }
