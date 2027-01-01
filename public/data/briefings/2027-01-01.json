@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "generatedAt": "2027-01-01T17:52:01.827+09:00",
-  "headline": "오늘의 소식 — 신규 영상 1건 · Reddit 수집 실패",
+  "generatedAt": "2027-01-01T22:47:00.735+09:00",
+  "headline": "오늘의 소식 — 신규 영상 3건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -41,6 +41,18 @@
       "type": "videos",
       "title": "신규 영상",
       "items": [
+        {
+          "title": "타르코프 시즌2 UN군, 호구인가 방지턱인가 | UN군 기지 파밍 공략 | 플리 열리기 전 쟁여둘 아이템 | Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=L2E4_ZbIXV8",
+          "source": "YouTube 노잼망겜",
+          "isNew": true
+        },
+        {
+          "title": "Is the FAMAS still THAT GOOD at range? - Escape from Tarkov",
+          "url": "https://www.youtube.com/watch?v=7PYSo4h2M_0",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=cAHhn309M_E",
