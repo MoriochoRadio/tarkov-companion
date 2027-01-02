@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "generatedAt": "2027-01-02T15:10:23.976+09:00",
-  "headline": "오늘의 소식 — 신규 영상 2건 · Reddit 수집 실패",
+  "generatedAt": "2027-01-02T17:19:00.745+09:00",
+  "headline": "오늘의 소식 — 신규 영상 4건 · Reddit 수집 실패",
   "sections": [
     {
       "type": "news",
@@ -36,14 +36,28 @@
       "title": "신규 영상",
       "items": [
         {
-          "title": "탈출까지 4분… 근데 퀘스트 두 개도 되겠는데? | 타르코프",
-          "url": "https://www.youtube.com/watch?v=EFErn9fM67s",
-          "source": "YouTube 유우양"
+          "title": "열쇠 없이 UN 신속대응팀 날먹 파밍법 | 타르코프 시내",
+          "url": "https://www.youtube.com/watch?v=u9kL7AHyDOA",
+          "source": "YouTube 유우양",
+          "isNew": true
+        },
+        {
+          "title": "새해인데 하지만 타르코프는 사람을 화가 나게 해",
+          "url": "https://www.youtube.com/watch?v=dY7-jV2P2EQ",
+          "source": "YouTube 유우양",
+          "isNew": true
         },
         {
           "title": "ESCAPE FROM TARKOV - SEASON 2 IS HERE",
           "url": "https://www.youtube.com/watch?v=i1sS1tWb2ek",
-          "source": "YouTube LVNDMARK"
+          "source": "YouTube LVNDMARK",
+          "isNew": true
+        },
+        {
+          "title": "Completing The Punisher - Part 1 with the AKS-74UB! - Escape From Tarkov",
+          "url": "https://www.youtube.com/watch?v=VN-0aYwsJIo",
+          "source": "YouTube LVNDMARK",
+          "isNew": true
         }
       ]
     }
